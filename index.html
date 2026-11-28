@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#8EC5FC" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>兔兔快樂認字樂園</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/characters/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/characters/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app-root">
+    <!-- 1. 開場選兔兔夥伴畫面 -->
+    <section id="screen-welcome" class="screen active" aria-label="選擇兔兔夥伴">
+      <div class="clouds-bg" aria-hidden="true"></div>
+      <div class="welcome-inner">
+        <div class="title-badge">
+          <h1 class="learn-font">兔兔快樂認字</h1>
+          <p class="subtitle learn-font">今天想跟誰一起玩？</p>
+        </div>
+
+        <div class="bunny-pick-grid">
+          <button type="button" class="bunny-pick-card blue" data-bunny="blue">
+            <div class="sticker-halo">
+              <img src="./assets/characters/blue-sister.png" alt="藍色兔兔姊姊" class="bunny-pick-img" />
+            </div>
+            <span class="bunny-pick-label learn-font">💙 藍色兔兔姊姊</span>
+          </button>
+
+          <button type="button" class="bunny-pick-card yellow" data-bunny="yellow">
+            <div class="sticker-halo">
+              <img src="./assets/characters/yellow-sister.png" alt="黃色兔兔妹妹" class="bunny-pick-img" />
+            </div>
+            <span class="bunny-pick-label learn-font">💛 黃色兔兔妹妹</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 主選單大廳 -->
+    <section id="screen-hub" class="screen" aria-label="遊戲主選單">
+      <header class="top-bar">
+        <button type="button" id="btn-switch-bunny" class="pill-btn bunny-switch-pill" title="換兔兔夥伴">
+          <img id="hub-mini-avatar" src="./assets/characters/blue-sister.png" alt="" />
+          <span class="ui-font">換夥伴</span>
+        </button>
+
+        <button type="button" id="btn-hub-stickers" class="pill-btn star-pill">
+          <span>📒</span>
+          <span id="hub-sticker-count" class="ui-font">2 / 32</span>
+        </button>
+
+        <button type="button" id="btn-open-parent" class="pill-btn parent-pill" aria-label="家長專區">
+          <span>🔒</span>
+          <span class="ui-font">家長</span>
+        </button>
+      </header>
+
+      <div class="hub-layout">
+        <div class="hub-stage" id="hub-bunny-tap">
+          <div class="speech-bubble learn-font" id="hub-speech">點選遊戲，我們出發吧！</div>
+          <div class="hub-bunny-wrap">
+            <img id="hub-bunny-img" src="./assets/characters/blue-sister.png" alt="兔兔夥伴" class="hub-bunny-img" />
+          </div>
+        </div>
+
+        <div class="hub-menu-grid">
+          <button type="button" class="mode-card mode-feed" data-mode="feed">
+            <span class="mode-icon">🥕</span>
+            <div class="mode-text">
+              <strong class="learn-font">餵兔兔點心</strong>
+              <small class="ui-font">聽聲音找字卡</small>
+            </div>
+          </button>
+
+          <button type="button" class="mode-card mode-memory" data-mode="memory">
+            <span class="mode-icon">🃏</span>
+            <div class="mode-text">
+              <strong class="learn-font">兔兔翻翻樂</strong>
+              <small class="ui-font">圖案配對記憶</small>
+            </div>
+          </button>
+
+          <button type="button" class="mode-card mode-train" data-mode="train">
+            <span class="mode-icon">🚂</span>
+            <div class="mode-text">
+              <strong class="learn-font">語詞小火車</strong>
+              <small class="ui-font">雙字組詞出發</small>
+            </div>
+          </button>
+
+          <button type="button" class="mode-card mode-room" id="btn-enter-room">
+            <span class="mode-icon">🏠</span>
+            <div class="mode-text">
+              <strong class="learn-font">兔兔貼紙本</strong>
+              <small class="ui-font">佈置可愛房間</small>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 遊戲關卡畫面 -->
+    <section id="screen-game" class="screen" aria-label="學習遊戲區">
+      <header class="top-bar game-bar">
+        <button type="button" id="btn-game-home" class="circle-btn" aria-label="回主選單">🏠</button>
+        <div id="progress-stars" class="progress-stars" aria-label="答題進度"></div>
+        <button type="button" id="btn-replay-voice" class="pill-btn speak-pill">
+          <span>🔊</span>
+          <span class="ui-font">再聽一次</span>
+        </button>
+      </header>
+
+      <div class="game-layout">
+        <div class="game-stage">
+          <div class="bunny-actor" id="game-bunny-actor">
+            <img id="game-bunny-img" src="./assets/characters/blue-sister.png" alt="兔兔夥伴" />
+            <div id="flying-fx-layer" class="flying-fx-layer" aria-hidden="true"></div>
+          </div>
+          <button type="button" id="game-prompt-bubble" class="game-speech learn-font">
+            <span id="game-prompt-text">準備好囉！</span>
+            <span class="speaker-mini">🔊</span>
+          </button>
+        </div>
+
+        <main id="game-board" class="game-board"></main>
+      </div>
+    </section>
+
+    <!-- 4. 兔兔房間貼紙本畫面 -->
+    <section id="screen-room" class="screen" aria-label="兔兔房間貼紙本">
+      <header class="top-bar room-bar">
+        <button type="button" id="btn-room-home" class="circle-btn" aria-label="回主選單">🏠</button>
+        <div class="room-title learn-font">✨ 兔兔貼紙本</div>
+        <div id="room-trash-zone" class="pill-btn trash-pill" title="把貼紙拉到這裡可收進盒子">
+          <span>🧺</span>
+          <span class="ui-font">收回</span>
+        </div>
+      </header>
+
+      <div class="room-canvas-wrap">
+        <div id="room-canvas" class="room-canvas">
+          <!-- 動態產生可拖曳的雙兔與貼紙 -->
+        </div>
+      </div>
+
+      <div class="sticker-drawer">
+        <div class="drawer-hint ui-font">👇 點選下方收集到的貼紙放到房間裡，手指可自由移動位置喔！</div>
+        <div id="sticker-tray" class="sticker-tray"></div>
+      </div>
+    </section>
+
+    <!-- 過關領貼紙彈窗 -->
+    <div id="modal-reward" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card reward-card">
+        <div class="confetti-burst" aria-hidden="true">🎉 ⭐ 🌈 ⭐ 🎉</div>
+        <h2 class="learn-font reward-title">好棒喔！過關囉！</h2>
+        <div class="new-sticker-box">
+          <div id="reward-sticker-emoji" class="reward-sticker-emoji">🚂</div>
+          <div id="reward-sticker-name" class="learn-font reward-sticker-name">紅色小火車</div>
+        </div>
+        <div class="reward-actions">
+          <button type="button" id="btn-reward-to-room" class="big-action-btn primary learn-font">📒 去貼貼紙！</button>
+          <button type="button" id="btn-reward-again" class="big-action-btn secondary learn-font">🔄 再玩一局</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 家長鎖驗證彈窗 -->
+    <div id="modal-gate" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card gate-card ui-font">
+        <div class="modal-head">
+          <h3>🔒 家長驗證</h3>
+          <button type="button" id="btn-close-gate" class="icon-close">✕</button>
+        </div>
+        <p class="gate-desc">為防止寶貝誤觸設定，請算出下方答案：</p>
+        <div id="gate-question" class="gate-question">3 + 5 = ?</div>
+        <div id="gate-options" class="gate-options"></div>
+      </div>
+    </div>
+
+    <!-- 家長專區設定與字庫管理彈窗 -->
+    <div id="modal-parent" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card parent-card ui-font">
+        <div class="modal-head">
+          <h3>⚙️ 家長專區（教材與難度管理）</h3>
+          <button type="button" id="btn-close-parent" class="icon-close">✕</button>
+        </div>
+
+        <div class="parent-body">
+          <div class="setting-group">
+            <label class="setting-label">1. 字卡注音符號顯示（注音芫荽字型）</label>
+            <div class="seg-group" id="seg-bopomofo">
+              <button type="button" data-val="true" class="seg-btn active">顯示注音（初學推薦）</button>
+              <button type="button" data-val="false" class="seg-btn">隱藏注音（純國字進階）</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">2. 語音朗讀速度</label>
+            <div class="seg-group" id="seg-rate">
+              <button type="button" data-val="0.78" class="seg-btn">慢速清晰</button>
+              <button type="button" data-val="0.88" class="seg-btn active">溫柔適中</button>
+              <button type="button" data-val="1.0" class="seg-btn">一般語速</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">3. 單局出題數量</label>
+            <div class="seg-group" id="seg-count">
+              <button type="button" data-val="5" class="seg-btn">5 題（輕鬆）</button>
+              <button type="button" data-val="6" class="seg-btn active">6 題（推薦）</button>
+              <button type="button" data-val="8" class="seg-btn">8 題（挑戰）</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">4. 學習語言題庫</label>
+            <div class="seg-group" id="seg-lang">
+              <button type="button" data-val="zh" class="seg-btn active" id="lang-btn-zh">中文認字</button>
+              <button type="button" data-val="en" class="seg-btn" id="lang-btn-en">英文單字</button>
+              <button type="button" data-val="mix" class="seg-btn" id="lang-btn-mix">中英混合</button>
+            </div>
+            <p id="parent-pack-info" class="hint-note"></p>
+          </div>
+
+          <div class="setting-group">
+            <div class="word-grid-header">
+              <label class="setting-label">5. 單字熟練度與出題開關（點一下可暫停／啟用該字）</label>
+              <button type="button" id="btn-enable-all-words" class="mini-btn">全部啟用</button>
+            </div>
+            <div id="mastery-summary" class="mastery-summary"></div>
+            <div id="parent-word-grid" class="parent-word-grid"></div>
+          </div>
+
+          <div class="parent-footer">
+            <button type="button" id="btn-reset-progress" class="danger-btn">重置學習紀錄與貼紙</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data/content-bundle.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

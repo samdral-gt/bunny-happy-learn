@@ -1,0 +1,26 @@
+{
+  "name": "兔兔快樂認字樂園",
+  "short_name": "兔兔認字",
+  "description": "專屬於寶貝的雙兔互動認字與語詞學習小遊戲",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF8EE",
+  "theme_color": "#8EC5FC",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "./assets/characters/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/characters/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
