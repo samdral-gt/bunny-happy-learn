@@ -45,13 +45,13 @@
       shortName: "兔兔姊姊",
       img: "./assets/characters/blue-sister.png",
       themeColor: "#6EB5FF",
-      pitch: 1.08,
-      greeting: "嗨！我是藍色兔兔姊姊，今天我們一起開心地認字吧！",
+      pitch: 1.15,
+      greeting: "嗨，我是藍色兔兔姊姊，今天我們一起開心地認字吧",
       cheers: [
-        "哇！妳答對了耶，兔兔姊姊好開心！",
-        "太棒了吧！妳的眼睛好亮喔！",
-        "耶！完全正確，給妳拍拍手！",
-        "好厲害喔！這個字妳記起來了耶！"
+        "哇，妳答對了耶，兔兔姊姊好開心，送給妳一張新貼紙喔",
+        "太棒了吧，妳的眼睛好亮喔，送給妳一張新貼紙喔",
+        "耶，完全正確，給妳拍拍手，送給妳一張新貼紙喔",
+        "好厲害喔，這個字妳記起來了耶，送給妳一張新貼紙喔"
       ]
     },
     yellow: {
@@ -60,13 +60,13 @@
       shortName: "兔兔妹妹",
       img: "./assets/characters/yellow-sister.png",
       themeColor: "#FFB84D",
-      pitch: 1.18,
-      greeting: "耶！我是黃色兔兔妹妹，快來跟我一起玩遊戲吧！",
+      pitch: 1.25,
+      greeting: "耶，我是黃色兔兔妹妹，快來跟我一起玩遊戲吧",
       cheers: [
-        "好耶好耶！答對囉，妳超棒的！",
-        "哇嗚～好厲害！兔兔妹妹跳高高！",
-        "賓果！就是這個字，給妳一個大抱抱！",
-        "太強了啦！我們繼續往前衝！"
+        "好耶好耶，答對囉，妳超棒的，送給妳一張新貼紙喔",
+        "哇，好厲害，兔兔妹妹跳高高，送給妳一張新貼紙喔",
+        "賓果，就是這個字，給妳一個大抱抱，送給妳一張新貼紙喔",
+        "太強了啦，我們繼續往前衝，送給妳一張新貼紙喔"
       ]
     }
   };
@@ -272,6 +272,7 @@
     constructor(store) {
       this.store = store;
       this.ctx = null;
+      this.currentAudio = null;
       this.voices = [];
       if ("speechSynthesis" in window) {
         const loadVoices = () => {
@@ -280,6 +281,29 @@
         loadVoices();
         window.speechSynthesis.onvoiceschanged = loadVoices;
       }
+    }
+
+    stopSpeech() {
+      if (this.currentAudio) {
+        try {
+          this.currentAudio.onended = null;
+          this.currentAudio.onerror = null;
+          this.currentAudio.pause();
+          this.currentAudio.currentTime = 0;
+        } catch (_e) {}
+        this.currentAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_e) {}
+      }
+    }
+
+    cleanSpokenKey(text) {
+      return String(text || "")
+        .replace(/[^\u4e00-\u9fffA-Za-z0-9，。]/g, "")
+        .replace(/^[，。]+|[，。]+$/g, "");
     }
 
     ensureCtx() {
@@ -357,36 +381,77 @@
     }
 
     speak(text, lang = "zh", onEnd = null) {
+      this.stopSpeech();
+      const bunnyId = this.store.state.selectedBunny || "blue";
+      const ttsMap = (window.BUNNY_GAME_CONTENT && window.BUNNY_GAME_CONTENT.ttsMap) || {};
+      const cleaned = lang === "en" ? String(text || "").trim().toLowerCase() : this.cleanSpokenKey(text);
+      if (!cleaned) {
+        if (onEnd) setTimeout(onEnd, 150);
+        return;
+      }
+
+      const mapKey = lang === "en" ? `en|${cleaned}` : `${bunnyId}|${cleaned}`;
+      const pregenUrl = ttsMap[mapKey];
+
+      // 優先播放預先合成的「藍色兔兔姊姊 / 黃色兔兔妹妹」專屬台灣童音 MP3！
+      if (pregenUrl) {
+        const player = new Audio(pregenUrl);
+        this.currentAudio = player;
+        // 對應家長專區的慢速(0.78) / 適中(0.88) / 一般(1.0) 設定，且維持童音音高不變形
+        const userRate = Number(this.store.state.settings.speechRate) || 0.88;
+        const rateRatio = userRate <= 0.8 ? 0.88 : userRate >= 0.98 ? 1.12 : 1.0;
+        player.playbackRate = rateRatio;
+        if ("preservesPitch" in player) player.preservesPitch = true;
+        if ("webkitPreservesPitch" in player) player.webkitPreservesPitch = true;
+
+        let finished = false;
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          if (this.currentAudio === player) this.currentAudio = null;
+          if (onEnd) onEnd();
+        };
+        player.onended = done;
+        player.onerror = () => this.fallbackWebSpeech(cleaned, lang, onEnd);
+        player.play().catch(() => this.fallbackWebSpeech(cleaned, lang, onEnd));
+        return;
+      }
+
+      this.fallbackWebSpeech(cleaned, lang, onEnd);
+    }
+
+    fallbackWebSpeech(cleanedText, lang = "zh", onEnd = null) {
       if (!("speechSynthesis" in window)) {
-        if (onEnd) setTimeout(onEnd, 400);
+        if (onEnd) setTimeout(onEnd, 350);
         return;
       }
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+        const utter = new SpeechSynthesisUtterance(cleanedText);
         const bunny = BUNNIES[this.store.state.selectedBunny] || BUNNIES.blue;
         utter.lang = lang === "en" ? "en-US" : "zh-TW";
         const voice = this.pickVoice(lang);
         if (voice) utter.voice = voice;
         utter.rate = this.store.state.settings.speechRate || 0.88;
-        utter.pitch = lang === "en" ? 1.05 : bunny.pitch;
+        utter.pitch = lang === "en" ? 1.1 : bunny.pitch;
         if (onEnd) {
           utter.onend = () => onEnd();
           utter.onerror = () => onEnd();
         }
         window.speechSynthesis.speak(utter);
-      } catch (e) {
-        if (onEnd) setTimeout(onEnd, 400);
+      } catch (_e) {
+        if (onEnd) setTimeout(onEnd, 350);
       }
     }
 
-    // 播放答對／過關獎勵：若「音效庫/獎勵語音」有放入爸媽或女兒的錄音檔，優先隨機播放真實錄音！
+    // 播放答對／過關獎勵：若「音效庫/獎勵語音」有放入爸媽或女兒的錄音檔，優先隨機播放真實錄音；否則播放兔兔童音歡呼！
     playRewardPraise(fallbackText) {
       const rewards = (window.BUNNY_GAME_CONTENT && window.BUNNY_GAME_CONTENT.rewardAudios) || [];
       if (rewards.length > 0) {
+        this.stopSpeech();
         const url = rewards[Math.floor(Math.random() * rewards.length)];
-        const audio = new Audio(url);
-        audio.play().catch(() => this.speak(fallbackText, "zh"));
+        const player = new Audio(url);
+        this.currentAudio = player;
+        player.play().catch(() => this.speak(fallbackText, "zh"));
       } else {
         this.speak(fallbackText, "zh");
       }

@@ -120,12 +120,12 @@
   document.getElementById("btn-switch-bunny").addEventListener("click", () => {
     audio.sfxTap();
     showScreen("welcome");
-    audio.speak("今天想跟誰一起玩呢？", "zh");
+    audio.speak("今天想跟誰一起玩呢", "zh");
   });
 
   document.getElementById("hub-bunny-tap").addEventListener("click", () => {
     audio.sfxTap();
-    const msg = `${getBunny().shortName}陪妳一起玩，點下面的大圖案開始喔！`;
+    const msg = `${getBunny().shortName}陪妳一起玩，點下面的大圖案開始喔`;
     elHubSpeech.textContent = msg;
     audio.speak(msg, "zh");
   });
@@ -140,7 +140,7 @@
 
   document.getElementById("btn-game-home").addEventListener("click", () => {
     audio.sfxTap();
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    audio.stopSpeech();
     showScreen("hub");
   });
 
@@ -187,7 +187,7 @@
         totalPairs: Math.min(6, words.length),
         flipped: [],
         locked: true,
-        speakPrompt: () => audio.speak("翻開牌卡，把一樣意思的圖案和國字配成一對喔！", "zh")
+        speakPrompt: () => audio.speak("翻開兩張牌，把圖案和國字配成一對喔", "zh")
       };
       startMemoryBatch();
     } else if (mode === "train") {
@@ -226,15 +226,13 @@
     const options = [target, ...distractors].sort(() => Math.random() - 0.5);
 
     const promptDisplay = target.lang === "en"
-      ? `${target.emoji} 聽發音，找出「${target.phrase}」的英文單字！`
-      : wordStat.level === 0
-        ? `${target.emoji} 仔細聽喔，兔兔想吃哪一個字？`
-        : `🍽️ 聽聲音，找出兔兔想吃的字！`;
+      ? `聽發音，找出「${target.phrase}」的英文單字！`
+      : `聽聽看，兔兔想吃哪一個字？`;
 
     setPromptDisplay(promptDisplay);
     st.speakPrompt = () => {
       if (target.lang === "en") {
-        audio.speak(`請找出 ${target.phrase}`, "zh", () => audio.speak(target.text, "en"));
+        audio.speak(`請找出${target.phrase}`, "zh", () => audio.speak(target.text, "en"));
       } else {
         audio.speak(`我想吃，${target.prompt}`, "zh");
       }
@@ -262,13 +260,13 @@
           triggerBunnyHappy(treat);
           store.recordAnswer(target.id, !st.hadMistakeThisTurn);
 
-          // 答對之後才揭曉完整語詞，加深視覺記憶！
+          // 答對之後揭曉完整語詞（無多餘符號）
           if (target.lang === "en") {
-            setPromptDisplay(`🎉 答對囉！${target.emoji} ${target.text}（${target.phrase}）！`);
+            setPromptDisplay(`答對囉！${target.text}（${target.phrase}）`);
             audio.speak(target.text, "en");
           } else {
-            setPromptDisplay(`🎉 答對囉！${target.emoji}「${target.phrase}」的${target.display || target.text}！`);
-            audio.speak(`${target.phrase}的${target.text}！好棒喔！`, "zh");
+            setPromptDisplay(`答對囉！「${target.phrase}」的${target.display || target.text}`);
+            audio.speak(`${target.phrase}的${target.text}，好棒喔`, "zh");
           }
           renderProgress(st.index + 1, st.total);
           setTimeout(() => {
@@ -281,15 +279,15 @@
           void card.offsetWidth;
           card.classList.add("gentle-shake");
           audio.sfxGentleRetry();
-          // 答錯時提供「小圖示 ＋ 遮住目標字的語詞提示（如「[？]面」）」，溫柔引導但絕不直接顯示答案字形！
+          // 答錯時僅顯示遮住目標字的語詞提示，不加符號、不洩漏答案字形！
           if (target.lang === "en") {
-            setPromptDisplay(`${target.emoji} 小提示：「${target.phrase}」，再聽一次發音喔！`);
+            setPromptDisplay(`小提示：「${target.phrase}」，再聽一次發音喔`);
             audio.speak(target.text, "en");
           } else {
             const maskedPhrase = target.phrase !== target.text
               ? `「${maskCharWithToken(target.phrase, target.text)}」`
-              : "再聽一次聲音喔！";
-            setPromptDisplay(`${target.emoji} 小提示：${maskedPhrase}`);
+              : "再聽一次聲音喔";
+            setPromptDisplay(`小提示：${maskedPhrase}`);
             audio.speak(`再試試看喔，是${target.hint}`, "zh");
           }
         }
@@ -354,10 +352,9 @@
         if (st.locked || card.classList.contains("flipped") || card.classList.contains("matched")) return;
         audio.sfxTap();
         card.classList.add("flipped");
-        if (item.word.lang === "en") {
-          audio.speak(item.word.text, "en");
-        } else {
-          audio.speak(item.kind === "pic" ? item.word.prompt : item.word.text, "zh");
+        // 翻到「圖案卡」時靜音不念字，只有翻到「國字／單字卡」時才用兔兔童音唸出該字！
+        if (item.kind === "char") {
+          audio.speak(item.word.text, item.word.lang === "en" ? "en" : "zh");
         }
 
         st.flipped.push({ card, item });
@@ -403,11 +400,11 @@
     elBoard.appendChild(grid);
 
     if (st.batchIdx === 0) {
-      audio.speak("先看一眼記起來喔！", "zh");
+      audio.speak("先看一眼記起來喔", "zh");
     }
     setTimeout(() => {
       cardEls.forEach((c) => c.classList.remove("flipped"));
-      elPromptText.textContent = "翻開兩張牌，找出配對的圖案和字！";
+      elPromptText.textContent = "翻開兩張牌，找出配對的圖案和字";
       st.locked = false;
     }, 1750);
   }
@@ -441,9 +438,9 @@
         .slice(0, 2);
       const choices = [targetChar, ...distractorChars].sort(() => Math.random() - 0.5);
 
-      // 出題時隱藏對話框與例句中的目標字（以 [？] 遮罩），只靠語音＋情境圖案＋已知半邊字讓孩子真正回想字形！
-      setPromptDisplay(`🚂 聽聲音，幫小火車補上缺的字！`);
-      st.speakPrompt = () => audio.speak(`嘟嘟！請幫小火車接上，${comp.word}！${comp.sentence}`, "zh");
+      // 出題時移除所有多餘符號與擬聲詞，並將目標字以 [？] 遮罩
+      setPromptDisplay(`聽聲音，幫小火車補上缺的字`);
+      st.speakPrompt = () => audio.speak(`請幫小火車接上，${comp.word}。${comp.sentence}`, "zh");
 
       const charDisplayMap = Object.fromEntries(CONTENT.zhWords.map((w) => [w.text, w.display || w.text]));
       const dispChar = (c) => charDisplayMap[c] || c;
@@ -452,7 +449,6 @@
       arena.innerHTML = `
         <div class="train-track-box">
           <div class="train-meaning-badge learn-font">
-            <span>${comp.emoji}</span>
             <span id="train-sentence-text">${maskedSentenceHtml}</span>
           </div>
           <div class="train-consist" id="train-consist">
@@ -477,14 +473,13 @@
             const slotEl = arena.querySelector(`#car-${blankIdx}`);
             slotEl.textContent = dispChar(ch);
             slotEl.classList.remove("slot-empty");
-            // 答對後揭曉完整例句與語詞，強化記憶！
             arena.querySelector("#train-sentence-text").textContent = comp.sentence;
-            setPromptDisplay(`🎉 答對囉！「${comp.word}」出發！`);
+            setPromptDisplay(`答對囉！「${comp.word}」出發囉`);
             audio.sfxTrainWhistle();
             triggerBunnyHappy("🚂");
             store.recordAnswer(targetId, !st.hadMistakeThisTurn);
             renderProgress(st.index + 1, st.total);
-            audio.speak(`${comp.word}！出發囉！`, "zh");
+            audio.speak(`${comp.word}，出發囉`, "zh");
             setTimeout(() => {
               arena.querySelector("#train-consist").classList.add("departing");
             }, 420);
@@ -498,27 +493,26 @@
             void btn.offsetWidth;
             btn.classList.add("gentle-shake");
             audio.sfxGentleRetry();
-            setPromptDisplay(`${comp.emoji} 再聽一次喔：「${maskCharWithToken(comp.word, targetChar)}」`);
-            audio.speak(`再聽一次喔，「${comp.word}」的「${targetChar}」`, "zh");
+            setPromptDisplay(`再聽一次喔：「${maskCharWithToken(comp.word, targetChar)}」`);
+            audio.speak(`再聽一次喔，${comp.word}的${targetChar}`, "zh");
           }
         });
         choicesBox.appendChild(btn);
       });
     } else {
-      // 未來英文單字拼字小火車模式（首字母聽音上車，不提前洩漏單字首字母）
+      // 未來英文單字拼字小火車模式（首字母聽音上車，移除多餘符號）
       const w = entry.wordObj;
       const wordText = w.text.toLowerCase();
       const targetLetter = wordText[0];
       const alphabet = "abcdefghijklmnopqrstuvwxyz".split("").filter((l) => l !== targetLetter);
       const choices = [targetLetter, ...alphabet.sort(() => Math.random() - 0.5).slice(0, 2)].sort(() => Math.random() - 0.5);
 
-      setPromptDisplay(`${w.emoji} 聽英文發音，補上第一個字母！`);
+      setPromptDisplay(`聽英文發音，補上第一個字母`);
       st.speakPrompt = () => audio.speak(w.text, "en");
 
       arena.innerHTML = `
         <div class="train-track-box">
           <div class="train-meaning-badge ui-font">
-            <span>${w.emoji}</span>
             <span>${w.phrase}</span>
           </div>
           <div class="train-consist" id="train-consist">
@@ -543,7 +537,7 @@
             const slotEl = arena.querySelector("#car-en-0");
             slotEl.textContent = ltr;
             slotEl.classList.remove("slot-empty");
-            setPromptDisplay(`🎉 ${w.text}（${w.phrase}）！出發囉！`);
+            setPromptDisplay(`答對囉！${w.text}（${w.phrase}）`);
             audio.sfxTrainWhistle();
             triggerBunnyHappy("🌟");
             store.recordAnswer(w.id, !st.hadMistakeThisTurn);
@@ -583,7 +577,7 @@
 
     audio.sfxFanfare();
     setTimeout(() => {
-      audio.playRewardPraise(`${randomCheer()} 送給妳一張${newSticker.name}貼紙喔！`);
+      audio.playRewardPraise(randomCheer());
     }, 380);
   }
 
@@ -628,7 +622,7 @@
     showScreen("room");
     renderRoomCanvas();
     renderStickerTray();
-    audio.speak("歡迎來到兔兔房間！用手指移動貼紙佈置房間吧！", "zh");
+    audio.speak("歡迎來到兔兔房間，用手指移動貼紙佈置房間吧", "zh");
   }
 
   function spawnStickerInRoom(stickerMeta) {
@@ -663,7 +657,7 @@
       btn.addEventListener("click", () => {
         if (!isOwned) {
           audio.sfxGentleRetry();
-          audio.speak("再去玩一局遊戲，就能打開新貼紙喔！", "zh");
+          audio.speak("再去玩一局遊戲，就能打開新貼紙喔", "zh");
           return;
         }
         audio.sfxCorrect();
