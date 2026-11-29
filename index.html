@@ -50,10 +50,16 @@
           <span class="ui-font">換夥伴</span>
         </button>
 
-        <button type="button" id="btn-hub-stickers" class="pill-btn star-pill">
-          <span>📒</span>
-          <span id="hub-sticker-count" class="ui-font">2 / 32</span>
-        </button>
+        <div class="top-reward-pills">
+          <button type="button" id="btn-hub-stickers" class="pill-btn star-pill" title="貼紙本">
+            <span>📒</span>
+            <span id="hub-sticker-count" class="ui-font">2/32</span>
+          </button>
+          <button type="button" id="btn-hub-album" class="pill-btn album-pill hidden" title="雙兔有聲小相簿">
+            <span>📖</span>
+            <span id="hub-album-count" class="ui-font">0/8</span>
+          </button>
+        </div>
 
         <button type="button" id="btn-open-parent" class="pill-btn parent-pill" aria-label="家長專區">
           <span>🔒</span>
@@ -82,7 +88,7 @@
             <span class="mode-icon">🃏</span>
             <div class="mode-text">
               <strong class="learn-font">兔兔翻翻樂</strong>
-              <small class="ui-font">圖案配對記憶</small>
+              <small class="ui-font">看圖推理配對</small>
             </div>
           </button>
 
@@ -95,10 +101,10 @@
           </button>
 
           <button type="button" class="mode-card mode-room" id="btn-enter-room">
-            <span class="mode-icon">🏠</span>
+            <span class="mode-icon" id="hub-fourth-icon">🏠</span>
             <div class="mode-text">
-              <strong class="learn-font">兔兔貼紙本</strong>
-              <small class="ui-font">佈置可愛房間</small>
+              <strong class="learn-font" id="hub-fourth-title">兔兔貼紙本</strong>
+              <small class="ui-font" id="hub-fourth-sub">佈置可愛房間</small>
             </div>
           </button>
         </div>
@@ -123,7 +129,7 @@
             <div id="flying-fx-layer" class="flying-fx-layer" aria-hidden="true"></div>
           </div>
           <button type="button" id="game-prompt-bubble" class="game-speech learn-font">
-            <span id="game-prompt-text">準備好囉！</span>
+            <span id="game-prompt-text">準備好囉</span>
             <span class="speaker-mini">🔊</span>
           </button>
         </div>
@@ -137,16 +143,20 @@
       <header class="top-bar room-bar">
         <button type="button" id="btn-room-home" class="circle-btn" aria-label="回主選單">🏠</button>
         <div class="room-title learn-font">兔兔貼紙本</div>
-        <div id="room-trash-zone" class="pill-btn trash-pill" title="把貼紙拉到這裡可收進盒子">
-          <span>🧺</span>
-          <span class="ui-font">收回</span>
+        <div class="room-right-btns">
+          <button type="button" id="btn-room-to-album" class="pill-btn album-pill hidden">
+            <span>📖</span>
+            <span class="ui-font">相簿</span>
+          </button>
+          <div id="room-trash-zone" class="pill-btn trash-pill" title="把貼紙拉到這裡可收進盒子">
+            <span>🧺</span>
+            <span class="ui-font">收回</span>
+          </div>
         </div>
       </header>
 
       <div class="room-canvas-wrap">
-        <div id="room-canvas" class="room-canvas">
-          <!-- 動態產生可拖曳的雙兔與貼紙 -->
-        </div>
+        <div id="room-canvas" class="room-canvas"></div>
       </div>
 
       <div class="sticker-drawer">
@@ -155,17 +165,53 @@
       </div>
     </section>
 
-    <!-- 過關領貼紙彈窗 -->
+    <!-- 5. 第二階段獎勵：雙兔有聲小相簿畫面 -->
+    <section id="screen-album" class="screen" aria-label="雙兔有聲小相簿">
+      <header class="top-bar album-bar">
+        <button type="button" id="btn-album-home" class="circle-btn" aria-label="回主選單">🏠</button>
+        <div class="room-title learn-font">雙兔有聲小相簿</div>
+        <button type="button" id="btn-album-to-room" class="pill-btn star-pill">
+          <span>🏠</span>
+          <span class="ui-font">貼紙房</span>
+        </button>
+      </header>
+
+      <div class="album-body">
+        <div class="album-card">
+          <div class="album-photo-frame" id="album-photo-frame">
+            <img id="album-photo-img" src="./assets/stories/story_1.jpg" alt="雙兔故事插畫" />
+            <div id="album-locked-overlay" class="album-locked-overlay hidden">
+              <div class="lock-icon">📖</div>
+              <p class="learn-font" id="album-locked-msg">繼續玩認字遊戲，就能翻開這一頁故事喔！</p>
+            </div>
+          </div>
+
+          <div class="album-caption-area" id="album-caption-area">
+            <div class="album-page-tag ui-font" id="album-page-tag">第 1 頁</div>
+            <div class="album-sentence learn-font" id="album-sentence"></div>
+            <p class="album-tap-hint ui-font">點上面的國字可以單獨聽發音，或點下方聽兔兔讀整頁故事！</p>
+            <button type="button" id="btn-read-story" class="big-action-btn primary learn-font">
+              🔊 聽兔兔讀故事
+            </button>
+          </div>
+        </div>
+
+        <div class="album-dots" id="album-dots"></div>
+      </div>
+    </section>
+
+    <!-- 過關獎勵彈窗（支援貼紙 & 雙兔故事相簿解鎖） -->
     <div id="modal-reward" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal-card reward-card">
         <div class="confetti-burst" aria-hidden="true">🎉 ⭐ 🌈 ⭐ 🎉</div>
-        <h2 class="learn-font reward-title">好棒喔！過關囉！</h2>
-        <div class="new-sticker-box">
+        <h2 class="learn-font reward-title" id="reward-title">好棒喔！過關囉！</h2>
+        <div class="new-sticker-box" id="reward-preview-box">
           <div id="reward-sticker-emoji" class="reward-sticker-emoji">🚂</div>
+          <img id="reward-story-img" class="reward-story-img hidden" src="" alt="" />
           <div id="reward-sticker-name" class="learn-font reward-sticker-name">紅色小火車</div>
         </div>
         <div class="reward-actions">
-          <button type="button" id="btn-reward-to-room" class="big-action-btn primary learn-font">📒 去貼貼紙！</button>
+          <button type="button" id="btn-reward-primary" class="big-action-btn primary learn-font">📒 去貼貼紙！</button>
           <button type="button" id="btn-reward-again" class="big-action-btn secondary learn-font">🔄 再玩一局</button>
         </div>
       </div>
@@ -202,11 +248,12 @@
           </div>
 
           <div class="setting-group">
-            <label class="setting-label">2. 語音朗讀速度</label>
+            <label class="setting-label">2. 語音朗讀速度（單字已內建拉長音）</label>
             <div class="seg-group" id="seg-rate">
-              <button type="button" data-val="0.78" class="seg-btn">慢速清晰</button>
-              <button type="button" data-val="0.88" class="seg-btn active">溫柔適中</button>
-              <button type="button" data-val="1.0" class="seg-btn">一般語速</button>
+              <button type="button" data-val="0.65" class="seg-btn">超慢教學</button>
+              <button type="button" data-val="0.78" class="seg-btn active">慢速清晰</button>
+              <button type="button" data-val="0.92" class="seg-btn">溫柔適中</button>
+              <button type="button" data-val="1.05" class="seg-btn">一般語速</button>
             </div>
           </div>
 
@@ -236,6 +283,16 @@
             </div>
             <div id="mastery-summary" class="mastery-summary"></div>
             <div id="parent-word-grid" class="parent-word-grid"></div>
+          </div>
+
+          <div class="setting-group backup-box">
+            <label class="setting-label">6. 跨裝置進度轉移（無雲端本機備份碼，換平板一秒搬家）</label>
+            <div class="backup-row">
+              <button type="button" id="btn-export-backup" class="mini-btn">📋 產生並複製備份碼</button>
+              <button type="button" id="btn-import-backup" class="mini-btn">📥 貼上備份碼還原</button>
+            </div>
+            <textarea id="backup-textarea" class="backup-textarea" rows="2" placeholder="點「產生並複製備份碼」會顯示於此；若要還原進度，請將舊手機的備份碼貼在這裡再按「貼上備份碼還原」"></textarea>
+            <p id="backup-status" class="hint-note"></p>
           </div>
 
           <div class="parent-footer">

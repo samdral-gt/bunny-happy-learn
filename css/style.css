@@ -221,6 +221,23 @@ button:active {
   background: #FFFDF5;
 }
 
+.top-reward-pills,
+.room-right-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.album-pill {
+  border-color: #D7B8FF;
+  background: #FAF5FF;
+  color: #6B3FA0;
+}
+
+.hidden {
+  display: none !important;
+}
+
 .parent-pill {
   color: #7D746B;
   font-size: 0.86rem;
@@ -630,6 +647,13 @@ button:active {
   font-size: clamp(2.1rem, 8vw, 2.8rem);
 }
 
+.mem-front .mem-word-img {
+  width: clamp(66px, 18vw, 94px);
+  height: clamp(66px, 18vw, 94px);
+  object-fit: contain;
+  border-radius: 12px;
+}
+
 .mem-front .mem-sub {
   font-size: 0.9rem;
   color: #6E6257;
@@ -908,6 +932,180 @@ button:active {
 .reward-sticker-emoji {
   font-size: 4.5rem;
   animation: gentleFloat 2s ease-in-out infinite;
+}
+
+.reward-story-img {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  margin: 0 auto;
+  display: block;
+}
+
+/* ===== 5. 雙兔有聲小相簿 ===== */
+.album-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.album-card {
+  flex: 1;
+  min-height: 0;
+  background: #FFFFFF;
+  border-radius: 30px;
+  border: 4px solid #FFE2A8;
+  box-shadow: var(--card-shadow);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.album-photo-frame {
+  flex: 1;
+  min-height: 170px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #FFF9F0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #F3E8D6;
+}
+
+.album-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #FFFFFF;
+}
+
+.album-locked-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 248, 236, 0.94);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  gap: 10px;
+}
+
+.album-locked-overlay .lock-icon {
+  font-size: 3.2rem;
+}
+
+.album-caption-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.album-page-tag {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #9A6B25;
+  background: #FFF3D6;
+  padding: 2px 12px;
+  border-radius: 99px;
+}
+
+.album-sentence {
+  font-size: clamp(1.3rem, 5vw, 1.75rem);
+  font-weight: 700;
+  color: #2B2623;
+  line-height: 1.55;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+
+.album-char-btn {
+  padding: 2px 3px;
+  border-radius: 8px;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.album-char-btn:active,
+.album-char-btn.speaking {
+  background: #FFF0B8;
+  transform: scale(1.12);
+}
+
+.album-tap-hint {
+  font-size: 0.78rem;
+  color: #85786C;
+}
+
+.album-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 2px 0;
+}
+
+.album-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #FFD685;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #7D6852;
+}
+
+.album-dot.active {
+  background: #FFB84D;
+  color: #FFFFFF;
+  border-color: #E09422;
+}
+
+.album-dot.locked {
+  opacity: 0.45;
+  background: #F3F4F6;
+  border-color: #D1D5DB;
+}
+
+.backup-box {
+  background: #F8FAFC;
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid #E2E8F0;
+}
+
+.backup-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.backup-textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  padding: 8px;
+  font-size: 0.78rem;
+  font-family: monospace;
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .reward-sticker-name {

@@ -1,28 +1,33 @@
-// 主應用程式控制器：畫面切換、三合一學習遊戲、貼紙房拖曳互動與家長專區
+// 主應用程式控制器：畫面切換、三合一學習遊戲（完整播完不切音）、貼紙房、雙兔有聲小相簿與家長專區
 (function () {
   const CONTENT = window.BUNNY_GAME_CONTENT || { zhWords: [], zhCompounds: [], enWords: [], rewardAudios: [] };
-  const { STICKER_CATALOG, BUNNIES, Store, AudioService, pickSmartWords, pickSmartCompounds } = window.BunnyEngine;
+  const { STICKER_CATALOG, STORY_PAGES, BUNNIES, Store, AudioService, pickSmartWords, pickSmartCompounds } = window.BunnyEngine;
 
   const store = new Store();
   const audio = new AudioService(store);
 
   const TREATS = ["🍪", "🍓", "🍰", "🥕", "🍩", "🍮", "🍎"];
 
-  let currentMode = null; // 'feed' | 'memory' | 'train'
+  let currentMode = null;
   let sessionState = null;
+  let pendingAdvanceTimer = null;
+  let currentAlbumIndex = 0;
 
-  // ===== DOM 快取 =====
   const screens = {
     welcome: document.getElementById("screen-welcome"),
     hub: document.getElementById("screen-hub"),
     game: document.getElementById("screen-game"),
-    room: document.getElementById("screen-room")
+    room: document.getElementById("screen-room"),
+    album: document.getElementById("screen-album")
   };
 
   const elHubAvatar = document.getElementById("hub-mini-avatar");
   const elHubBunnyImg = document.getElementById("hub-bunny-img");
   const elHubSpeech = document.getElementById("hub-speech");
   const elHubStickerCount = document.getElementById("hub-sticker-count");
+  const elHubAlbumBtn = document.getElementById("btn-hub-album");
+  const elHubAlbumCount = document.getElementById("hub-album-count");
+  const elRoomToAlbumBtn = document.getElementById("btn-room-to-album");
 
   const elGameBunnyActor = document.getElementById("game-bunny-actor");
   const elGameBunnyImg = document.getElementById("game-bunny-img");
@@ -35,16 +40,64 @@
   const modalGate = document.getElementById("modal-gate");
   const modalParent = document.getElementById("modal-parent");
 
+  function clearPendingAdvance() {
+    if (pendingAdvanceTimer) {
+      clearTimeout(pendingAdvanceTimer);
+      pendingAdvanceTimer = null;
+    }
+  }
+
+  // 確保語音 100% 完整唸完後，再留一段自然停頓才換下一題（不論調多慢都絕不腰斬句子！）
+  function speakThenAdvance(text, lang, pauseAfterMs, nextFn) {
+    clearPendingAdvance();
+    let advanced = false;
+    const go = () => {
+      if (advanced) return;
+      advanced = true;
+      clearPendingAdvance();
+      pendingAdvanceTimer = setTimeout(() => {
+        pendingAdvanceTimer = null;
+        if (screens.game.classList.contains("active")) {
+          nextFn();
+        }
+      }, pauseAfterMs);
+    };
+    // 安全保底：萬一瀏覽器音訊無回應，最長等 7.5 秒後放行
+    pendingAdvanceTimer = setTimeout(go, 7500);
+    audio.speak(text, lang, go);
+  }
+
   function applySettingsToDOM() {
     document.body.classList.toggle("hide-bopomofo", !store.state.settings.showBopomofo);
     const bunny = BUNNIES[store.state.selectedBunny] || BUNNIES.blue;
     elHubAvatar.src = bunny.img;
     elHubBunnyImg.src = bunny.img;
     elGameBunnyImg.src = bunny.img;
-    elHubStickerCount.textContent = `${store.state.unlockedStickers.length} / ${STICKER_CATALOG.length}`;
+    elHubStickerCount.textContent = `${store.state.unlockedStickers.length}/${STICKER_CATALOG.length}`;
+
+    // 當貼紙集滿 32 張或已解鎖任何故事頁時，顯示「雙兔有聲小相簿」入口
+    const showAlbumEntry = store.state.unlockedStickers.length >= STICKER_CATALOG.length || store.state.unlockedStories.length > 0;
+    elHubAlbumBtn.classList.toggle("hidden", !showAlbumEntry);
+    elRoomToAlbumBtn.classList.toggle("hidden", !showAlbumEntry);
+    elHubAlbumCount.textContent = `${store.state.unlockedStories.length}/${STORY_PAGES.length}`;
+
+    // 若貼紙已全數收集完畢且正在收集相簿，主畫面右下角第 4 格也可直接進入小相簿（小相簿右上角仍可隨時回貼紙房！）
+    const fourthIcon = document.getElementById("hub-fourth-icon");
+    const fourthTitle = document.getElementById("hub-fourth-title");
+    const fourthSub = document.getElementById("hub-fourth-sub");
+    if (store.state.unlockedStickers.length >= STICKER_CATALOG.length && store.state.unlockedStories.length < STORY_PAGES.length) {
+      fourthIcon.textContent = "📖";
+      fourthTitle.textContent = "雙兔小相簿";
+      fourthSub.textContent = "讀故事看相片";
+    } else {
+      fourthIcon.textContent = "🏠";
+      fourthTitle.textContent = "兔兔貼紙本";
+      fourthSub.textContent = "佈置可愛房間";
+    }
   }
 
   function showScreen(name) {
+    clearPendingAdvance();
     Object.entries(screens).forEach(([k, sec]) => {
       sec.classList.toggle("active", k === name);
     });
@@ -60,7 +113,6 @@
   }
 
   function setPromptDisplay(rawText) {
-    // 讓「雙字語詞」整組不換行，並支援 [？] 遮罩標籤（絕不洩漏答案字形！）
     const safe = escapeHtml(rawText)
       .replace(/\[？\]/g, '<span class="blank-token">？</span>')
       .replace(/「[^」]+」/g, (m) => `<span class="nowrap-phrase">${m}</span>`);
@@ -111,7 +163,7 @@
       store.save();
       audio.sfxTap();
       const bunny = getBunny();
-      elHubSpeech.textContent = `嗨！我是${bunny.name}，想玩哪一個？`;
+      elHubSpeech.textContent = `我是${bunny.name}，想玩哪一個呢？`;
       showScreen("hub");
       audio.speak(bunny.greeting, "zh");
     });
@@ -140,6 +192,7 @@
 
   document.getElementById("btn-game-home").addEventListener("click", () => {
     audio.sfxTap();
+    clearPendingAdvance();
     audio.stopSpeech();
     showScreen("hub");
   });
@@ -160,6 +213,7 @@
   }
 
   function startGame(mode) {
+    clearPendingAdvance();
     currentMode = mode;
     showScreen("game");
     const total = Number(store.state.settings.questionsPerRound) || 6;
@@ -177,7 +231,6 @@
       };
       nextFeedQuestion();
     } else if (mode === "memory") {
-      // 翻翻樂每回合 3 對（6張大牌），玩 2 小回合共練習 6 個字！
       const words = pickSmartWords(store, CONTENT, 6);
       sessionState = {
         mode: "memory",
@@ -208,6 +261,7 @@
   // ===== 玩法 1：🥕 餵兔兔點心 =====
   function nextFeedQuestion() {
     const st = sessionState;
+    if (!st || st.mode !== "feed") return;
     if (st.index >= st.total) {
       return finishRound();
     }
@@ -217,8 +271,6 @@
 
     const target = st.targets[st.index];
     const wordStat = store.getWordStat(target.id);
-    // 隨熟練度自動決定選項數 (Lv0: 2選1, Lv1: 3選1, Lv2+: 4選1)
-    // 重要教學原則：題目框與選項卡絕不直接印出目標答案字或答案圖片，避免孩子「看圖／對字形抄答案」！
     const optionCount = wordStat.level === 0 ? 2 : wordStat.level === 1 ? 3 : 4;
 
     const pool = (target.lang === "en" ? CONTENT.enWords : CONTENT.zhWords).filter((w) => w.id !== target.id);
@@ -226,7 +278,7 @@
     const options = [target, ...distractors].sort(() => Math.random() - 0.5);
 
     const promptDisplay = target.lang === "en"
-      ? `聽發音，找出「${target.phrase}」的英文單字！`
+      ? `聽發音，找出「${target.phrase}」的英文單字`
       : `聽聽看，兔兔想吃哪一個字？`;
 
     setPromptDisplay(promptDisplay);
@@ -259,27 +311,28 @@
           audio.sfxCorrect();
           triggerBunnyHappy(treat);
           store.recordAnswer(target.id, !st.hadMistakeThisTurn);
+          renderProgress(st.index + 1, st.total);
 
-          // 答對之後揭曉完整語詞（無多餘符號）
+          // 等待整句讚美 100% 播放完畢後再留 420ms 才換題，絕不切斷句子！
           if (target.lang === "en") {
             setPromptDisplay(`答對囉！${target.text}（${target.phrase}）`);
-            audio.speak(target.text, "en");
+            speakThenAdvance(target.text, "en", 450, () => {
+              st.index += 1;
+              nextFeedQuestion();
+            });
           } else {
             setPromptDisplay(`答對囉！「${target.phrase}」的${target.display || target.text}`);
-            audio.speak(`${target.phrase}的${target.text}，好棒喔`, "zh");
+            speakThenAdvance(`${target.phrase}的${target.text}，好棒喔`, "zh", 420, () => {
+              st.index += 1;
+              nextFeedQuestion();
+            });
           }
-          renderProgress(st.index + 1, st.total);
-          setTimeout(() => {
-            st.index += 1;
-            nextFeedQuestion();
-          }, 1200);
         } else {
           st.hadMistakeThisTurn = true;
           card.classList.remove("gentle-shake");
           void card.offsetWidth;
           card.classList.add("gentle-shake");
           audio.sfxGentleRetry();
-          // 答錯時僅顯示遮住目標字的語詞提示，不加符號、不洩漏答案字形！
           if (target.lang === "en") {
             setPromptDisplay(`小提示：「${target.phrase}」，再聽一次發音喔`);
             audio.speak(target.text, "en");
@@ -301,15 +354,16 @@
     setTimeout(() => st.speakPrompt && st.speakPrompt(), 180);
   }
 
-  // ===== 玩法 2：🃏 兔兔翻翻樂 =====
+  // ===== 玩法 2：🃏 兔兔翻翻樂（支援專屬 2D 情境插圖 ＋ 挖空詞，翻圖靜音推理） =====
   function startMemoryBatch() {
     const st = sessionState;
+    if (!st || st.mode !== "memory") return;
     if (st.batchIdx >= st.batches.length) {
       return finishRound();
     }
     const batchWords = st.batches[st.batchIdx];
     renderProgress(st.matchedTotal, st.totalPairs);
-    elPromptText.textContent = "先看一眼記起來，把圖案和字配成一對！";
+    elPromptText.textContent = "先看一眼記起來，把圖案和字配成一對";
 
     const deck = [];
     batchWords.forEach((w) => {
@@ -327,18 +381,21 @@
     const cardEls = deck.map((item) => {
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "mem-card flipped"; // 開場先翻開 1.6 秒給幼童記憶
-      // 圖案卡絕不印出答案國字！若為雙字詞（如「社區」找「社」），僅顯示「[？]區」搭配語音朗讀，避免視覺對字形抄答案
+      card.className = "mem-card flipped";
+
       let picSubHtml = "";
       if (item.word.lang === "en") {
         picSubHtml = `<span class="mem-sub ui-font">${escapeHtml(item.word.phrase)}</span>`;
       } else if (item.word.phrase && item.word.phrase !== item.word.text) {
         picSubHtml = `<span class="mem-sub learn-font">${maskCharHtml(item.word.phrase, item.word.text)}</span>`;
-      } else {
-        picSubHtml = `<span class="mem-sub">🔊</span>`;
       }
+
+      const visualGraphicHtml = item.word.img
+        ? `<img src="${item.word.img}" class="mem-word-img" alt="" draggable="false" />`
+        : `<span class="mem-pic">${item.word.emoji}</span>`;
+
       const frontHtml = item.kind === "pic"
-        ? `<span class="mem-pic">${item.word.emoji}</span>${picSubHtml}`
+        ? `${visualGraphicHtml}${picSubHtml}`
         : `<span class="mem-char ${item.word.lang === "en" ? "ui-font" : "learn-font"}">${item.word.display || item.word.text}</span>`;
 
       card.innerHTML = `
@@ -352,7 +409,7 @@
         if (st.locked || card.classList.contains("flipped") || card.classList.contains("matched")) return;
         audio.sfxTap();
         card.classList.add("flipped");
-        // 翻到「圖案卡」時靜音不念字，只有翻到「國字／單字卡」時才用兔兔童音唸出該字！
+        // 圖案卡保持靜音讓孩子視覺推理，國字卡唸出單字拉長音！
         if (item.kind === "char") {
           audio.speak(item.word.text, item.word.lang === "en" ? "en" : "zh");
         }
@@ -378,7 +435,7 @@
                 setTimeout(() => {
                   st.batchIdx += 1;
                   startMemoryBatch();
-                }, 900);
+                }, 950);
               }
             }, 380);
           } else {
@@ -387,7 +444,7 @@
               b.card.classList.remove("flipped");
               st.flipped = [];
               st.locked = false;
-            }, 950);
+            }, 980);
           }
         }
       });
@@ -406,12 +463,13 @@
       cardEls.forEach((c) => c.classList.remove("flipped"));
       elPromptText.textContent = "翻開兩張牌，找出配對的圖案和字";
       st.locked = false;
-    }, 1750);
+    }, 1850);
   }
 
   // ===== 玩法 3：🚂 語詞小火車 =====
   function nextTrainQuestion() {
     const st = sessionState;
+    if (!st || st.mode !== "train") return;
     if (st.index >= st.total) {
       return finishRound();
     }
@@ -426,7 +484,7 @@
     arena.className = "train-arena";
 
     if (entry.mode === "zh_compound") {
-      const comp = entry.compound; // { word: "朋友", emoji: "👫", sentence: "..." }
+      const comp = entry.compound;
       const blankIdx = Math.random() < 0.5 ? 0 : 1;
       const targetChar = comp.word[blankIdx];
       const targetId = "zh_" + targetChar;
@@ -438,7 +496,6 @@
         .slice(0, 2);
       const choices = [targetChar, ...distractorChars].sort(() => Math.random() - 0.5);
 
-      // 出題時移除所有多餘符號與擬聲詞，並將目標字以 [？] 遮罩
       setPromptDisplay(`聽聲音，幫小火車補上缺的字`);
       st.speakPrompt = () => audio.speak(`請幫小火車接上，${comp.word}。${comp.sentence}`, "zh");
 
@@ -479,14 +536,17 @@
             triggerBunnyHappy("🚂");
             store.recordAnswer(targetId, !st.hadMistakeThisTurn);
             renderProgress(st.index + 1, st.total);
-            audio.speak(`${comp.word}，出發囉`, "zh");
+
             setTimeout(() => {
-              arena.querySelector("#train-consist").classList.add("departing");
-            }, 420);
-            setTimeout(() => {
+              const consist = arena.querySelector("#train-consist");
+              if (consist) consist.classList.add("departing");
+            }, 450);
+
+            // 等待「XX，出發囉！」整句完整唸完再進下一題，絕不切斷！
+            speakThenAdvance(`${comp.word}，出發囉`, "zh", 450, () => {
               st.index += 1;
               nextTrainQuestion();
-            }, 1350);
+            });
           } else {
             st.hadMistakeThisTurn = true;
             btn.classList.remove("gentle-shake");
@@ -500,7 +560,6 @@
         choicesBox.appendChild(btn);
       });
     } else {
-      // 未來英文單字拼字小火車模式（首字母聽音上車，移除多餘符號）
       const w = entry.wordObj;
       const wordText = w.text.toLowerCase();
       const targetLetter = wordText[0];
@@ -542,12 +601,14 @@
             triggerBunnyHappy("🌟");
             store.recordAnswer(w.id, !st.hadMistakeThisTurn);
             renderProgress(st.index + 1, st.total);
-            audio.speak(w.text, "en");
-            setTimeout(() => arena.querySelector("#train-consist").classList.add("departing"), 420);
             setTimeout(() => {
+              const consist = arena.querySelector("#train-consist");
+              if (consist) consist.classList.add("departing");
+            }, 450);
+            speakThenAdvance(w.text, "en", 450, () => {
               st.index += 1;
               nextTrainQuestion();
-            }, 1350);
+            });
           } else {
             st.hadMistakeThisTurn = true;
             btn.classList.add("gentle-shake");
@@ -563,22 +624,49 @@
     setTimeout(() => st.speakPrompt && st.speakPrompt(), 200);
   }
 
-  // ===== 過關結算與貼紙獎勵 =====
-  let lastRewardedSticker = null;
+  // ===== 過關結算：兩階段獎勵（貼紙 -> 雙兔有聲小相簿） =====
+  let lastRewardOutcome = null;
 
   function finishRound() {
-    const newSticker = store.unlockNextSticker();
-    lastRewardedSticker = newSticker;
+    const outcome = store.claimRoundReward();
+    lastRewardOutcome = outcome;
     applySettingsToDOM();
 
-    document.getElementById("reward-sticker-emoji").textContent = newSticker.emoji;
-    document.getElementById("reward-sticker-name").textContent = newSticker.name;
-    modalReward.classList.remove("hidden");
+    const elTitle = document.getElementById("reward-title");
+    const elEmoji = document.getElementById("reward-sticker-emoji");
+    const elStoryImg = document.getElementById("reward-story-img");
+    const elName = document.getElementById("reward-sticker-name");
+    const btnPrimary = document.getElementById("btn-reward-primary");
 
     audio.sfxFanfare();
-    setTimeout(() => {
-      audio.playRewardPraise(randomCheer());
-    }, 380);
+
+    if (outcome.kind === "sticker") {
+      elTitle.textContent = "好棒喔！過關囉！";
+      elEmoji.classList.remove("hidden");
+      elStoryImg.classList.add("hidden");
+      elEmoji.textContent = outcome.sticker.emoji;
+      elName.textContent = outcome.sticker.name;
+      btnPrimary.textContent = "📒 去貼貼紙！";
+      setTimeout(() => audio.playRewardPraise(randomCheer()), 360);
+    } else if (outcome.kind === "story_unlock") {
+      elTitle.textContent = "解鎖新故事相片囉！";
+      elEmoji.classList.add("hidden");
+      elStoryImg.classList.remove("hidden");
+      elStoryImg.src = outcome.story.img;
+      elName.textContent = `第 ${outcome.story.page} 頁：${outcome.story.title}`;
+      btnPrimary.textContent = "📖 翻開小相簿！";
+      setTimeout(() => audio.playRewardPraise(getBunny().storyUnlockCheer), 360);
+    } else if (outcome.kind === "story_charge") {
+      elTitle.textContent = "好棒喔！故事能量增加！";
+      elEmoji.classList.remove("hidden");
+      elStoryImg.classList.add("hidden");
+      elEmoji.textContent = "📖";
+      elName.textContent = `再玩 1 局就翻開第 ${outcome.nextStory.page} 頁故事！`;
+      btnPrimary.textContent = "📖 看小相簿";
+      setTimeout(() => audio.playRewardPraise(getBunny().storyChargeCheer), 360);
+    }
+
+    modalReward.classList.remove("hidden");
   }
 
   document.getElementById("btn-reward-again").addEventListener("click", () => {
@@ -587,17 +675,24 @@
     startGame(currentMode || "feed");
   });
 
-  document.getElementById("btn-reward-to-room").addEventListener("click", () => {
+  document.getElementById("btn-reward-primary").addEventListener("click", () => {
     audio.sfxTap();
     modalReward.classList.add("hidden");
-    if (lastRewardedSticker) {
-      spawnStickerInRoom(lastRewardedSticker);
-      lastRewardedSticker = null;
+    if (lastRewardOutcome && lastRewardOutcome.kind === "sticker") {
+      spawnStickerInRoom(lastRewardOutcome.sticker);
+      lastRewardOutcome = null;
+      openStickerRoom();
+    } else if (lastRewardOutcome && lastRewardOutcome.kind === "story_unlock") {
+      const pageIdx = lastRewardOutcome.story.page - 1;
+      lastRewardOutcome = null;
+      openStoryAlbum(pageIdx);
+    } else {
+      lastRewardOutcome = null;
+      openStoryAlbum();
     }
-    openStickerRoom();
   });
 
-  // ===== 4. 📒 兔兔房間貼紙本（自由拖曳佈置） =====
+  // ===== 4. 📒 兔兔房間貼紙本 =====
   const elRoomCanvas = document.getElementById("room-canvas");
   const elStickerTray = document.getElementById("sticker-tray");
   const elTrashZone = document.getElementById("room-trash-zone");
@@ -605,7 +700,11 @@
 
   document.getElementById("btn-enter-room").addEventListener("click", () => {
     audio.sfxTap();
-    openStickerRoom();
+    if (store.state.unlockedStickers.length >= STICKER_CATALOG.length && store.state.unlockedStories.length < STORY_PAGES.length) {
+      openStoryAlbum();
+    } else {
+      openStickerRoom();
+    }
   });
 
   document.getElementById("btn-hub-stickers").addEventListener("click", () => {
@@ -615,6 +714,7 @@
 
   document.getElementById("btn-room-home").addEventListener("click", () => {
     audio.sfxTap();
+    audio.stopSpeech();
     showScreen("hub");
   });
 
@@ -626,7 +726,6 @@
   }
 
   function spawnStickerInRoom(stickerMeta) {
-    // 限制畫布上最多同時 28 張貼紙，避免畫面過滿
     if (store.state.placedStickers.length >= 30) {
       const idx = store.state.placedStickers.findIndex((p) => p.type === "sticker");
       if (idx >= 0) store.state.placedStickers.splice(idx, 1);
@@ -761,7 +860,116 @@
     node.addEventListener("pointercancel", finishPointer);
   }
 
-  // ===== 5. 🔒 家長專區與算術鎖 =====
+  // ===== 5. 📖 雙兔有聲小相簿（56 字閱讀成就感故事書） =====
+  elHubAlbumBtn.addEventListener("click", () => {
+    audio.sfxTap();
+    openStoryAlbum();
+  });
+
+  elRoomToAlbumBtn.addEventListener("click", () => {
+    audio.sfxTap();
+    openStoryAlbum();
+  });
+
+  document.getElementById("btn-album-home").addEventListener("click", () => {
+    audio.sfxTap();
+    audio.stopSpeech();
+    showScreen("hub");
+  });
+
+  document.getElementById("btn-album-to-room").addEventListener("click", () => {
+    audio.sfxTap();
+    openStickerRoom();
+  });
+
+  function openStoryAlbum(targetIdx = null) {
+    showScreen("album");
+    if (targetIdx !== null && targetIdx >= 0 && targetIdx < STORY_PAGES.length) {
+      currentAlbumIndex = targetIdx;
+    } else if (store.state.unlockedStories.length > 0) {
+      const lastUnlockedId = store.state.unlockedStories[store.state.unlockedStories.length - 1];
+      const idx = STORY_PAGES.findIndex((p) => p.id === lastUnlockedId);
+      currentAlbumIndex = idx >= 0 ? idx : 0;
+    } else {
+      currentAlbumIndex = 0;
+    }
+    renderAlbumPage(true);
+  }
+
+  function renderAlbumPage(autoSpeak = false) {
+    const story = STORY_PAGES[currentAlbumIndex] || STORY_PAGES[0];
+    const owned = new Set(store.state.unlockedStories);
+    const isUnlocked = owned.has(story.id);
+
+    const elImg = document.getElementById("album-photo-img");
+    const elLocked = document.getElementById("album-locked-overlay");
+    const elCaptionArea = document.getElementById("album-caption-area");
+    const elPageTag = document.getElementById("album-page-tag");
+    const elSentence = document.getElementById("album-sentence");
+    const elDots = document.getElementById("album-dots");
+
+    elImg.src = story.img;
+    elPageTag.textContent = `第 ${story.page} 頁：${story.title}`;
+
+    if (isUnlocked) {
+      elLocked.classList.add("hidden");
+      elCaptionArea.classList.remove("hidden");
+
+      const charDisplayMap = Object.fromEntries(CONTENT.zhWords.map((w) => [w.text, w.display || w.text]));
+      elSentence.innerHTML = "";
+      for (const ch of story.text) {
+        if (/[\u4e00-\u9fff]/.test(ch)) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "album-char-btn learn-font";
+          btn.textContent = charDisplayMap[ch] || ch;
+          btn.addEventListener("click", () => {
+            audio.sfxTap();
+            btn.classList.add("speaking");
+            audio.speak(ch, "zh", () => btn.classList.remove("speaking"));
+          });
+          elSentence.appendChild(btn);
+        } else {
+          const span = document.createElement("span");
+          span.textContent = ch;
+          elSentence.appendChild(span);
+        }
+      }
+
+      if (autoSpeak) {
+        audio.speak(story.text, "zh");
+      }
+    } else {
+      elLocked.classList.remove("hidden");
+      elCaptionArea.classList.add("hidden");
+      document.getElementById("album-locked-msg").textContent =
+        `第 ${story.page} 頁還沒翻開喔！再玩認字遊戲就能解鎖新故事！`;
+    }
+
+    elDots.innerHTML = "";
+    STORY_PAGES.forEach((p, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      const pOwned = owned.has(p.id);
+      dot.className = `album-dot ${idx === currentAlbumIndex ? "active" : ""} ${pOwned ? "" : "locked"}`;
+      dot.textContent = pOwned ? String(p.page) : "🔒";
+      dot.addEventListener("click", () => {
+        audio.sfxTap();
+        currentAlbumIndex = idx;
+        renderAlbumPage(pOwned);
+      });
+      elDots.appendChild(dot);
+    });
+  }
+
+  document.getElementById("btn-read-story").addEventListener("click", () => {
+    const story = STORY_PAGES[currentAlbumIndex];
+    if (!story) return;
+    audio.sfxTap();
+    audio.speak(story.text, "zh");
+  });
+
+  // ===== 6. 🔒 家長專區、備份碼與算術鎖 =====
   let gateAnswer = 8;
 
   document.getElementById("btn-open-parent").addEventListener("click", () => {
@@ -809,8 +1017,12 @@
 
   function bindSegmented(groupId, getCurrent, onSelect) {
     const group = document.getElementById(groupId);
+    const curVal = String(getCurrent());
+    let matchedAny = false;
     group.querySelectorAll(".seg-btn").forEach((btn) => {
-      btn.classList.toggle("active", String(getCurrent()) === btn.dataset.val);
+      const isMatch = curVal === btn.dataset.val;
+      if (isMatch) matchedAny = true;
+      btn.classList.toggle("active", isMatch);
       btn.onclick = () => {
         if (btn.disabled) return;
         audio.sfxTap();
@@ -820,6 +1032,10 @@
         applySettingsToDOM();
       };
     });
+    if (!matchedAny) {
+      const fallback = group.querySelector('[data-val="0.78"]') || group.querySelector(".seg-btn");
+      if (fallback) fallback.classList.add("active");
+    }
   }
 
   function openParentModal() {
@@ -847,8 +1063,10 @@
     const rewardCount = (CONTENT.rewardAudios || []).length;
     document.getElementById("parent-pack-info").textContent =
       `目前載入：中文字 ${CONTENT.zhWords.length} 字（雙字詞 ${CONTENT.zhCompounds.length} 組）、` +
-      `英文 ${CONTENT.enWords.length} 字 ｜ 自訂家庭獎勵錄音：${rewardCount > 0 ? rewardCount + " 段" : "尚未放入（目前使用內建語音鼓勵）"}`;
+      `英文 ${CONTENT.enWords.length} 字 ｜ 貼紙 ${store.state.unlockedStickers.length}/32 ｜ 故事相簿 ${store.state.unlockedStories.length}/8 ｜ ` +
+      `自訂獎勵錄音：${rewardCount > 0 ? rewardCount + " 段" : "尚未放入（目前使用兔兔童音鼓勵）"}`;
 
+    document.getElementById("backup-status").textContent = "";
     renderParentWordGrid();
     modalParent.classList.remove("hidden");
   }
@@ -886,15 +1104,48 @@
     renderParentWordGrid();
   });
 
+  // 匯出與匯入本機備份碼
+  document.getElementById("btn-export-backup").addEventListener("click", () => {
+    audio.sfxTap();
+    const code = store.exportBackupCode();
+    const box = document.getElementById("backup-textarea");
+    const status = document.getElementById("backup-status");
+    box.value = code;
+    box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        status.textContent = "✅ 已產生並複製備份碼到剪貼簿！可傳至新平板貼上還原。";
+      }).catch(() => {
+        status.textContent = "✅ 已產生備份碼於上方框內，請全選複製！";
+      });
+    } else {
+      status.textContent = "✅ 已產生備份碼於上方框內，請全選複製！";
+    }
+  });
+
+  document.getElementById("btn-import-backup").addEventListener("click", () => {
+    const box = document.getElementById("backup-textarea");
+    const status = document.getElementById("backup-status");
+    try {
+      store.importBackupCode(box.value);
+      audio.sfxCorrect();
+      applySettingsToDOM();
+      renderParentWordGrid();
+      status.textContent = "🎉 進度還原成功！貼紙、房間佈置與單字熟練度皆已載入。";
+    } catch (err) {
+      audio.sfxGentleRetry();
+      status.textContent = `⚠️ 還原失敗：${err.message}`;
+    }
+  });
+
   document.getElementById("btn-reset-progress").addEventListener("click", () => {
-    if (window.confirm("確定要重置所有單字熟練度與收集到的貼紙嗎？")) {
+    if (window.confirm("確定要重置所有單字熟練度、貼紙與故事相簿紀錄嗎？")) {
       store.resetProgress();
       applySettingsToDOM();
       renderParentWordGrid();
     }
   });
 
-  // ===== PWA Service Worker 註冊與啟動 =====
   applySettingsToDOM();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
