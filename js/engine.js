@@ -38,64 +38,31 @@
     { id: "stk_heart", emoji: "💖", name: "閃亮愛心" }
   ];
 
-  // 第二階段獎勵：8 頁「雙兔有聲小相簿」（100% 由女兒的 56 個中文字寫成，建立閱讀成就感！）
+  // 貼紙本三大場景（分流玩具、收藏品與點心自然貼紙，畫面清爽不擁擠！）
+  const ROOM_SCENES = [
+    { id: "playroom", name: "遊戲房", icon: "🏠", bg: "./assets/characters/playroom-bg.jpg", hasBunnies: true },
+    { id: "cabinet", name: "收納櫃", icon: "🗄️", bg: "./assets/characters/cabinet-bg.jpg", hasBunnies: false },
+    { id: "garden", name: "野餐墊", icon: "🌳", bg: "./assets/characters/garden-bg.jpg", hasBunnies: true }
+  ];
+
+  // 16 頁「雙兔有聲小相簿」（100% 由女兒的 56 個中文字寫成，充足陪伴整個學習週期！）
   const STORY_PAGES = [
-    {
-      id: "story_1",
-      page: 1,
-      title: "好朋友出門",
-      text: "我出大門，走馬路，好朋友大拍手！",
-      img: "./assets/stories/story_1.jpg"
-    },
-    {
-      id: "story_2",
-      page: 2,
-      title: "地上玩大球",
-      text: "風飛木葉，好朋友地上走跳，玩大球！",
-      img: "./assets/stories/story_2.jpg"
-    },
-    {
-      id: "story_3",
-      page: 3,
-      title: "市區買菜",
-      text: "上大車出門，市區買米，買菜，買肉蛋！",
-      img: "./assets/stories/story_3.jpg"
-    },
-    {
-      id: "story_4",
-      page: 4,
-      title: "洗手吃米飯",
-      text: "洗好小手，大家吃米飯，吃菜包，好吃好味！",
-      img: "./assets/stories/story_4.jpg"
-    },
-    {
-      id: "story_5",
-      page: 5,
-      title: "動動身比大小",
-      text: "動動身，上下走跳，比大小，玩水球，好好玩！",
-      img: "./assets/stories/story_5.jpg"
-    },
-    {
-      id: "story_6",
-      page: 6,
-      title: "下雨安心住家",
-      text: "下大雨，走馬路小心，大家上車安心住家！",
-      img: "./assets/stories/story_6.jpg"
-    },
-    {
-      id: "story_7",
-      page: 7,
-      title: "我家住社區大樓",
-      text: "我家住社區大樓，樓下朋友拍拍手，謝謝大家！",
-      img: "./assets/stories/story_7.jpg"
-    },
-    {
-      id: "story_8",
-      page: 8,
-      title: "月出住家安心",
-      text: "月出大門上，洗好小手小身，住我家好安心！",
-      img: "./assets/stories/story_8.jpg"
-    }
+    { id: "story_1", page: 1, title: "好朋友出門", text: "我出大門，走馬路，好朋友大拍手！", img: "./assets/stories/story_1.jpg" },
+    { id: "story_2", page: 2, title: "地上玩大球", text: "風飛木葉，好朋友地上走跳，玩大球！", img: "./assets/stories/story_2.jpg" },
+    { id: "story_3", page: 3, title: "市區買菜", text: "上大車出門，市區買米，買菜，買肉蛋！", img: "./assets/stories/story_3.jpg" },
+    { id: "story_4", page: 4, title: "洗手吃米飯", text: "洗好小手，大家吃米飯，吃菜包，好吃好味！", img: "./assets/stories/story_4.jpg" },
+    { id: "story_5", page: 5, title: "動動身比大小", text: "動動身，上下走跳，比大小，玩水球，好好玩！", img: "./assets/stories/story_5.jpg" },
+    { id: "story_6", page: 6, title: "下雨安心住家", text: "下大雨，走馬路小心，大家上車安心住家！", img: "./assets/stories/story_6.jpg" },
+    { id: "story_7", page: 7, title: "我家住社區大樓", text: "我家住社區大樓，樓下朋友拍拍手，謝謝大家！", img: "./assets/stories/story_7.jpg" },
+    { id: "story_8", page: 8, title: "月出住家安心", text: "月出大門上，洗好小手小身，住我家好安心！", img: "./assets/stories/story_8.jpg" },
+    { id: "story_9", page: 9, title: "好玩小木馬", text: "好朋友玩木馬，風車上下動，好好玩！", img: "./assets/stories/story_9.jpg" },
+    { id: "story_10", page: 10, title: "小包出門", text: "小包出家門，小心走馬路，上下車好安心！", img: "./assets/stories/story_10.jpg" },
+    { id: "story_11", page: 11, title: "好吃大肉包", text: "我喜吃大肉包，朋友喜吃米飯，好味好食！", img: "./assets/stories/story_11.jpg" },
+    { id: "story_12", page: 12, title: "小雨雨水飛", text: "下小雨，雨水飛，地上小水球好好玩！", img: "./assets/stories/story_12.jpg" },
+    { id: "story_13", page: 13, title: "好朋友手工", text: "小手拍拍木，好朋友手工小車，好喜事！", img: "./assets/stories/story_13.jpg" },
+    { id: "story_14", page: 14, title: "社區買好菜", text: "社區小市買好菜，買大蛋，大家拍手喜！", img: "./assets/stories/story_14.jpg" },
+    { id: "story_15", page: 15, title: "大樓上大月", text: "住家大樓上，小風飛，大月出，心好安！", img: "./assets/stories/story_15.jpg" },
+    { id: "story_16", page: 16, title: "謝謝好朋友", text: "謝謝好朋友，謝謝我家，大家安心住好家！", img: "./assets/stories/story_16.jpg" }
   ];
 
   const BUNNIES = {
@@ -148,12 +115,15 @@
       wordStats: {},
       unlockedStickers: ["stk_train", "stk_duck"],
       unlockedStories: [],
-      storyProgress: 0,
+      nextAlbumCountdown: 0, // 0 代表「下一局立刻解鎖相簿」，解鎖後設為 3（接著連續 3 次貼紙再進相簿）
+      currentRoomScene: "playroom",
       placedStickers: [
-        { uid: "char_blue", type: "character", img: "./assets/characters/blue-sister.png", name: "藍色兔兔姊姊", x: 30, y: 66, scale: 1.0 },
-        { uid: "char_yellow", type: "character", img: "./assets/characters/yellow-sister.png", name: "黃色兔兔妹妹", x: 70, y: 68, scale: 0.92 },
-        { uid: "init_1", type: "sticker", stickerId: "stk_train", emoji: "🚂", name: "紅色小火車", x: 45, y: 83, scale: 1.0 },
-        { uid: "init_2", type: "sticker", stickerId: "stk_duck", emoji: "🦆", name: "黃色小鴨鴨", x: 60, y: 84, scale: 1.0 }
+        { uid: "char_blue", scene: "playroom", type: "character", img: "./assets/characters/blue-sister.png", name: "藍色兔兔姊姊", x: 30, y: 66, scale: 1.0 },
+        { uid: "char_yellow", scene: "playroom", type: "character", img: "./assets/characters/yellow-sister.png", name: "黃色兔兔妹妹", x: 70, y: 68, scale: 0.92 },
+        { uid: "garden_blue", scene: "garden", type: "character", img: "./assets/characters/blue-sister.png", name: "藍色兔兔姊姊", x: 32, y: 66, scale: 1.0 },
+        { uid: "garden_yellow", scene: "garden", type: "character", img: "./assets/characters/yellow-sister.png", name: "黃色兔兔妹妹", x: 68, y: 68, scale: 0.92 },
+        { uid: "init_1", scene: "playroom", type: "sticker", stickerId: "stk_train", emoji: "🚂", name: "紅色小火車", x: 45, y: 83, scale: 1.0 },
+        { uid: "init_2", scene: "playroom", type: "sticker", stickerId: "stk_duck", emoji: "🦆", name: "黃色小鴨鴨", x: 60, y: 84, scale: 1.0 }
       ]
     };
   }
@@ -162,6 +132,20 @@
     constructor() {
       this.state = createDefaultState();
       this.load();
+    }
+
+    ensureSceneCharacters() {
+      // 舊存檔貼紙自動歸入 playroom（100% 保留既有佈置），並替新野餐墊場景補上雙兔
+      this.state.placedStickers.forEach((p) => {
+        if (!p.scene) p.scene = "playroom";
+      });
+      const hasGardenBlue = this.state.placedStickers.some((p) => p.scene === "garden" && p.uid === "garden_blue");
+      if (!hasGardenBlue) {
+        this.state.placedStickers.push(
+          { uid: "garden_blue", scene: "garden", type: "character", img: "./assets/characters/blue-sister.png", name: "藍色兔兔姊姊", x: 32, y: 66, scale: 1.0 },
+          { uid: "garden_yellow", scene: "garden", type: "character", img: "./assets/characters/yellow-sister.png", name: "黃色兔兔妹妹", x: 68, y: 68, scale: 0.92 }
+        );
+      }
     }
 
     load() {
@@ -176,10 +160,13 @@
             settings: { ...def.settings, ...(parsed.settings || {}) },
             wordStats: parsed.wordStats || {},
             unlockedStickers: Array.isArray(parsed.unlockedStickers) ? parsed.unlockedStickers : def.unlockedStickers,
+            // 不回溯舊進度！保留目前已解鎖的相簿（若無則為 []），並將 nextAlbumCountdown 預設為 0 讓「下一局直接進相簿」！
             unlockedStories: Array.isArray(parsed.unlockedStories) ? parsed.unlockedStories : [],
-            storyProgress: Number(parsed.storyProgress) || 0,
+            nextAlbumCountdown: typeof parsed.nextAlbumCountdown === "number" ? parsed.nextAlbumCountdown : 0,
+            currentRoomScene: parsed.currentRoomScene || "playroom",
             placedStickers: Array.isArray(parsed.placedStickers) ? parsed.placedStickers : def.placedStickers
           };
+          this.ensureSceneCharacters();
         }
       } catch (e) {
         console.warn("讀取紀錄失敗，使用預設狀態", e);
@@ -237,40 +224,44 @@
       this.save();
     }
 
-    // 兩階段過關獎勵系統：
-    // 階段 1：前 32 種貼紙未集滿時，每局解鎖 1 張新貼紙
-    // 階段 2：32 種貼紙全滿後，進入「雙兔有聲小相簿」！首局立即解鎖第 1 頁，後續每 2 局解鎖新的一頁故事！
+    // 交錯式雙軌獎勵系統（不回溯既有進度）：
+    // 1) nextAlbumCountdown === 0 時（包含升級後的「下一局」）：立刻解鎖 1 頁「雙兔有聲小相簿」！
+    //    解鎖後若還有未收集貼紙，設 nextAlbumCountdown = 3（代表接下來連續 3 局拿貼紙，第 4 局再拿相簿）。
+    // 2) 若 32 張貼紙已全部集滿，且相簿還有未解鎖頁數：每 2 局解鎖 1 頁相簿（1 局集氣 -> 1 局翻頁）。
     claimRoundReward() {
       this.state.totalRoundsCleared += 1;
       const ownedStickers = new Set(this.state.unlockedStickers);
       const lockedStickers = STICKER_CATALOG.filter((s) => !ownedStickers.has(s.id));
+      const ownedStories = new Set(this.state.unlockedStories);
+      const nextStory = STORY_PAGES.find((p) => !ownedStories.has(p.id));
 
+      // 輪到解鎖相簿（nextAlbumCountdown <= 0）且尚有未解鎖相片
+      if (nextStory && this.state.nextAlbumCountdown <= 0) {
+        this.state.unlockedStories.push(nextStory.id);
+        this.state.nextAlbumCountdown = lockedStickers.length > 0 ? 3 : 1;
+        this.save();
+        return { kind: "story_unlock", story: nextStory };
+      }
+
+      // 輪到拿新貼紙（且尚有未收集的貼紙）
       if (lockedStickers.length > 0) {
         const chosen = lockedStickers[Math.floor(Math.random() * Math.min(4, lockedStickers.length))];
         this.state.unlockedStickers.push(chosen.id);
+        if (nextStory) {
+          this.state.nextAlbumCountdown = Math.max(0, (this.state.nextAlbumCountdown || 0) - 1);
+        }
         this.save();
         return { kind: "sticker", sticker: chosen };
       }
 
-      // 貼紙已集滿 32 張 -> 進入第二階段「雙兔有聲小相簿」
-      const ownedStories = new Set(this.state.unlockedStories);
-      const nextStory = STORY_PAGES.find((p) => !ownedStories.has(p.id));
-
+      // 貼紙已 32 張全滿，但相簿尚未全開且本局為集氣局（nextAlbumCountdown === 1）
       if (nextStory) {
-        // 剛集滿貼紙後的第一場直接送第 1 頁故事相簿！之後每 2 局解鎖 1 頁
-        const threshold = this.state.unlockedStories.length === 0 ? 1 : 2;
-        this.state.storyProgress = (this.state.storyProgress || 0) + 1;
-        if (this.state.storyProgress >= threshold) {
-          this.state.storyProgress = 0;
-          this.state.unlockedStories.push(nextStory.id);
-          this.save();
-          return { kind: "story_unlock", story: nextStory };
-        }
+        this.state.nextAlbumCountdown = Math.max(0, this.state.nextAlbumCountdown - 1);
         this.save();
-        return { kind: "story_charge", nextStory, current: this.state.storyProgress, target: threshold };
+        return { kind: "story_charge", nextStory };
       }
 
-      // 貼紙 32 張 + 故事 8 頁全部大滿貫！
+      // 32 張貼紙 + 16 頁故事相簿全部大滿貫！
       const bonusSticker = STICKER_CATALOG[Math.floor(Math.random() * STICKER_CATALOG.length)];
       this.save();
       return { kind: "sticker", sticker: bonusSticker, isBonus: true };
@@ -305,8 +296,10 @@
         settings: { ...def.settings, ...(parsed.settings || {}) },
         wordStats: parsed.wordStats || {},
         unlockedStories: Array.isArray(parsed.unlockedStories) ? parsed.unlockedStories : [],
+        nextAlbumCountdown: typeof parsed.nextAlbumCountdown === "number" ? parsed.nextAlbumCountdown : 0,
         placedStickers: Array.isArray(parsed.placedStickers) ? parsed.placedStickers : def.placedStickers
       };
+      this.ensureSceneCharacters();
       this.save();
     }
   }
@@ -593,6 +586,7 @@
 
   window.BunnyEngine = {
     STICKER_CATALOG,
+    ROOM_SCENES,
     STORY_PAGES,
     BUNNIES,
     Store,

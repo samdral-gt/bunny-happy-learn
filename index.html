@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./assets/characters/icon-192.png" />
   <link rel="apple-touch-icon" href="./assets/characters/icon-192.png" />
-  <link rel="stylesheet" href="./css/style.css?v=20261211-190143" />
+  <link rel="stylesheet" href="./css/style.css?v=20261211-204937" />
 </head>
 <body>
   <div id="app-root">
@@ -138,20 +138,25 @@
       </div>
     </section>
 
-    <!-- 4. 兔兔房間貼紙本畫面 -->
+    <!-- 4. 兔兔房間貼紙本畫面（支援遊戲房／木頭收納櫃／野餐墊三場景切換） -->
     <section id="screen-room" class="screen" aria-label="兔兔房間貼紙本">
       <header class="top-bar room-bar">
         <button type="button" id="btn-room-home" class="circle-btn" aria-label="回主選單">🏠</button>
-        <div class="room-title learn-font">兔兔貼紙本</div>
+
+        <div id="room-scene-tabs" class="scene-tabs ui-font" role="tablist" aria-label="切換貼紙場景">
+          <button type="button" class="scene-tab active" data-scene="playroom">🏠房間</button>
+          <button type="button" class="scene-tab" data-scene="cabinet">🗄️櫃子</button>
+          <button type="button" class="scene-tab" data-scene="garden">🌳野餐</button>
+        </div>
+
         <div class="room-right-btns">
-          <button type="button" id="btn-room-to-album" class="pill-btn album-pill hidden">
+          <button type="button" id="btn-room-to-album" class="pill-btn album-pill room-compact-pill hidden" title="小相簿">
             <span>📖</span>
-            <span class="ui-font">相簿</span>
           </button>
-          <div id="room-trash-zone" class="pill-btn trash-pill" title="把貼紙拉到這裡可收進盒子">
-            <span>🧺</span>
+          <button type="button" id="room-trash-zone" class="pill-btn trash-pill room-compact-pill" title="點一下可把這間的貼紙收整齊，也可把單張貼紙拖到這裡收回">
+            <span>📦</span>
             <span class="ui-font">收回</span>
-          </div>
+          </button>
         </div>
       </header>
 
@@ -161,7 +166,7 @@
         </div>
 
         <div class="sticker-drawer">
-          <div class="drawer-hint ui-font">點選貼紙放到房間裡，手指可自由移動位置喔！</div>
+          <div class="drawer-hint ui-font">點貼紙可放進畫面，有打勾 ✓ 的再點一下就能收進盒子喔！</div>
           <div id="sticker-tray" class="sticker-tray"></div>
         </div>
       </div>
@@ -198,9 +203,26 @@
           </div>
         </div>
 
-        <div class="album-dots" id="album-dots"></div>
+        <div class="album-nav-bar">
+          <button type="button" id="btn-album-prev" class="pill-btn album-nav-btn ui-font">◀ 上一頁</button>
+          <div class="album-dots" id="album-dots"></div>
+          <button type="button" id="btn-album-next" class="pill-btn album-nav-btn ui-font">下一頁 ▶</button>
+        </div>
       </div>
     </section>
+
+    <!-- 一鍵收玩具確認彈窗 -->
+    <div id="modal-tidy" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card reward-card">
+        <div class="reward-sticker-emoji">📦</div>
+        <h2 class="learn-font reward-title">幫兔兔收玩具</h2>
+        <p class="ui-font" style="margin: 10px 0 18px; color: #5C5248;">要把這間貼上的貼紙全部收整齊放回下方抽屜嗎？（收集到的貼紙不會消失喔！）</p>
+        <div class="reward-actions">
+          <button type="button" id="btn-confirm-tidy" class="big-action-btn primary learn-font">好，收整齊！</button>
+          <button type="button" id="btn-cancel-tidy" class="big-action-btn secondary learn-font">先不要</button>
+        </div>
+      </div>
+    </div>
 
     <!-- 過關獎勵彈窗（支援貼紙 & 雙兔故事相簿解鎖） -->
     <div id="modal-reward" class="modal-backdrop hidden" role="dialog" aria-modal="true">
@@ -305,8 +327,8 @@
     </div>
   </div>
 
-  <script src="./data/content-bundle.js?v=20261211-190143"></script>
-  <script src="./js/engine.js?v=20261211-190143"></script>
-  <script src="./js/app.js?v=20261211-190143"></script>
+  <script src="./data/content-bundle.js?v=20261211-204937"></script>
+  <script src="./js/engine.js?v=20261211-204937"></script>
+  <script src="./js/app.js?v=20261211-204937"></script>
 </body>
 </html>

@@ -775,10 +775,52 @@ button:active {
   font-weight: 700;
 }
 
+.room-bar {
+  gap: 6px;
+}
+
+.room-bar .circle-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 1.3rem;
+}
+
+.room-compact-pill {
+  padding: 6px 9px;
+  min-height: 40px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
 .trash-pill {
   border-color: #FFC5C5;
   background: #FFF6F6;
+  white-space: nowrap;
   transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.scene-tabs {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  border: 2px solid #FFE2A8;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.scene-tab {
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6E5D4F;
+  white-space: nowrap;
+}
+
+.scene-tab.active {
+  background: #FFB84D;
+  color: #FFFFFF;
 }
 
 .trash-pill.drag-hover {
@@ -831,15 +873,16 @@ button:active {
 }
 
 .placed-item.char-sticker img {
-  width: clamp(96px, 25vw, 148px);
+  width: clamp(92px, 24vw, 140px);
   height: auto;
   pointer-events: none;
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.15));
 }
 
+/* 縮小貼紙約 28%，讓餅乾與玩具符合兔兔身高比例，畫面清爽不擁擠 */
 .placed-item.emoji-sticker {
-  font-size: clamp(2.6rem, 9.5vw, 3.6rem);
-  filter: drop-shadow(0 3px 0 #FFFFFF) drop-shadow(0 -3px 0 #FFFFFF) drop-shadow(3px 0 0 #FFFFFF) drop-shadow(-3px 0 0 #FFFFFF) drop-shadow(0 6px 8px rgba(0,0,0,0.16));
+  font-size: clamp(1.85rem, 6.8vw, 2.45rem);
+  filter: drop-shadow(0 2px 0 #FFFFFF) drop-shadow(0 -2px 0 #FFFFFF) drop-shadow(2px 0 0 #FFFFFF) drop-shadow(-2px 0 0 #FFFFFF) drop-shadow(0 5px 7px rgba(0,0,0,0.15));
 }
 
 .sticker-drawer {
@@ -866,16 +909,40 @@ button:active {
 }
 
 .tray-sticker-btn {
-  width: 62px;
-  height: 62px;
+  position: relative;
+  width: 60px;
+  height: 60px;
   flex-shrink: 0;
   border-radius: 18px;
   background: #FFFDF7;
   border: 3px solid #FFE2A8;
-  font-size: 2rem;
+  font-size: 1.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.tray-sticker-btn.in-scene {
+  border-color: #52C480;
+  background: #EEFFF4;
+}
+
+.tray-sticker-btn.in-scene::after {
+  content: "✓";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #52C480;
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
 }
 
 .tray-sticker-btn.locked {
@@ -1068,21 +1135,38 @@ button:active {
   color: #85786C;
 }
 
-.album-dots {
+.album-nav-bar {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
-  padding: 2px 0;
+}
+
+.album-nav-btn {
+  padding: 6px 12px;
+  min-height: 40px;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.album-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 4px;
+  scrollbar-width: none;
 }
 
 .album-dot {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #FFFFFF;
   border: 2px solid #FFD685;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: #7D6852;
 }
@@ -1502,11 +1586,15 @@ button:active {
   }
 
   /* 貼紙房與小相簿放大 */
+  .scene-tab {
+    padding: 8px 16px;
+    font-size: 1rem;
+  }
   .placed-item.char-sticker img {
-    width: clamp(120px, 18vmin, 175px);
+    width: clamp(120px, 18vmin, 172px);
   }
   .placed-item.emoji-sticker {
-    font-size: clamp(3rem, 6.5vmin, 4.2rem);
+    font-size: clamp(2.25rem, 4.8vmin, 3.05rem);
   }
   .tray-sticker-btn {
     width: 72px;

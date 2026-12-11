@@ -1,4 +1,4 @@
-const CACHE_VERSION = "bunny-learn-20261211-190143";
+const CACHE_VERSION = "bunny-learn-20261211-204937";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +11,8 @@ const CORE_ASSETS = [
   "./assets/characters/blue-sister.png",
   "./assets/characters/yellow-sister.png",
   "./assets/characters/playroom-bg.jpg",
+  "./assets/characters/cabinet-bg.jpg",
+  "./assets/characters/garden-bg.jpg",
   "./assets/characters/icon-192.png",
   "./assets/characters/icon-512.png"
 ];

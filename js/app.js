@@ -1,7 +1,7 @@
 // 主應用程式控制器：畫面切換、三合一學習遊戲（完整播完不切音）、貼紙房、雙兔有聲小相簿與家長專區
 (function () {
   const CONTENT = window.BUNNY_GAME_CONTENT || { zhWords: [], zhCompounds: [], enWords: [], rewardAudios: [] };
-  const { STICKER_CATALOG, STORY_PAGES, BUNNIES, Store, AudioService, pickSmartWords, pickSmartCompounds } = window.BunnyEngine;
+  const { STICKER_CATALOG, ROOM_SCENES, STORY_PAGES, BUNNIES, Store, AudioService, pickSmartWords, pickSmartCompounds } = window.BunnyEngine;
 
   const store = new Store();
   const audio = new AudioService(store);
@@ -692,11 +692,27 @@
     }
   });
 
-  // ===== 4. 📒 兔兔房間貼紙本 =====
+  // ===== 4. 📒 兔兔房間貼紙本（三場景切換 ＋ 點一下放出/收回開關 ＋ 一鍵收玩具） =====
   const elRoomCanvas = document.getElementById("room-canvas");
   const elStickerTray = document.getElementById("sticker-tray");
   const elTrashZone = document.getElementById("room-trash-zone");
-  let topZ = 10;
+  const modalTidy = document.getElementById("modal-tidy");
+  let topStickerZ = 10;
+
+  function getCurrentSceneMeta() {
+    const id = store.state.currentRoomScene || "playroom";
+    return ROOM_SCENES.find((s) => s.id === id) || ROOM_SCENES[0];
+  }
+
+  document.querySelectorAll("#room-scene-tabs .scene-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      audio.sfxTap();
+      store.state.currentRoomScene = tab.dataset.scene;
+      store.save();
+      renderRoomCanvas();
+      renderStickerTray();
+    });
+  });
 
   document.getElementById("btn-enter-room").addEventListener("click", () => {
     audio.sfxTap();
@@ -718,6 +734,36 @@
     showScreen("hub");
   });
 
+  // 點擊右上角「📦 收玩具」開啟一鍵收整齊確認框
+  elTrashZone.addEventListener("click", () => {
+    const sceneId = getCurrentSceneMeta().id;
+    const countInScene = store.state.placedStickers.filter((p) => p.scene === sceneId && p.type === "sticker").length;
+    if (countInScene === 0) {
+      audio.sfxTap();
+      return;
+    }
+    audio.sfxTap();
+    modalTidy.classList.remove("hidden");
+  });
+
+  document.getElementById("btn-cancel-tidy").addEventListener("click", () => {
+    audio.sfxTap();
+    modalTidy.classList.add("hidden");
+  });
+
+  document.getElementById("btn-confirm-tidy").addEventListener("click", () => {
+    const sceneId = getCurrentSceneMeta().id;
+    store.state.placedStickers = store.state.placedStickers.filter(
+      (p) => !(p.scene === sceneId && p.type === "sticker")
+    );
+    store.save();
+    modalTidy.classList.add("hidden");
+    audio.sfxCorrect();
+    renderRoomCanvas();
+    renderStickerTray();
+    audio.speak("好棒喔，貼紙都收進盒子囉", "zh");
+  });
+
   function openStickerRoom() {
     showScreen("room");
     renderRoomCanvas();
@@ -726,18 +772,24 @@
   }
 
   function spawnStickerInRoom(stickerMeta) {
-    if (store.state.placedStickers.length >= 30) {
-      const idx = store.state.placedStickers.findIndex((p) => p.type === "sticker");
-      if (idx >= 0) store.state.placedStickers.splice(idx, 1);
-    }
+    const scene = getCurrentSceneMeta();
+    // 若同一場景已經有這張貼紙，不重複堆疊分身！
+    const exists = store.state.placedStickers.some(
+      (p) => p.scene === scene.id && p.type === "sticker" && p.stickerId === stickerMeta.id
+    );
+    if (exists) return;
+
+    // 針對「收納櫃」場景提供更均勻的格子初始落點，一般場景則落在中下方舒適區
+    const yRange = scene.id === "cabinet" ? (24 + Math.random() * 58) : (52 + Math.random() * 32);
     store.state.placedStickers.push({
       uid: "stk_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+      scene: scene.id,
       type: "sticker",
       stickerId: stickerMeta.id,
       emoji: stickerMeta.emoji,
       name: stickerMeta.name,
-      x: 24 + Math.random() * 52,
-      y: 54 + Math.random() * 30,
+      x: 22 + Math.random() * 56,
+      y: yRange,
       scale: 1.0
     });
     store.save();
@@ -745,23 +797,43 @@
 
   function renderStickerTray() {
     const owned = new Set(store.state.unlockedStickers);
+    const sceneId = getCurrentSceneMeta().id;
+    const activeStickerIds = new Set(
+      store.state.placedStickers
+        .filter((p) => p.scene === sceneId && p.type === "sticker")
+        .map((p) => p.stickerId)
+    );
+
     elStickerTray.innerHTML = "";
     STICKER_CATALOG.forEach((stk) => {
       const isOwned = owned.has(stk.id);
+      const inScene = activeStickerIds.has(stk.id);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `tray-sticker-btn ${isOwned ? "" : "locked"}`;
+      btn.className = `tray-sticker-btn ${isOwned ? "" : "locked"} ${inScene ? "in-scene" : ""}`;
       btn.textContent = isOwned ? stk.emoji : "❔";
-      btn.title = isOwned ? stk.name : "過關即可收集新貼紙！";
+      btn.title = !isOwned ? "過關即可收集新貼紙！" : inScene ? `再點一下可把${stk.name}收回抽屜` : stk.name;
       btn.addEventListener("click", () => {
         if (!isOwned) {
           audio.sfxGentleRetry();
           audio.speak("再去玩一局遊戲，就能打開新貼紙喔", "zh");
           return;
         }
+        // 開關模式：若該貼紙已在當前場景中（包含舊紀錄重複貼的多張），點一下直接收回抽屜！
+        if (inScene) {
+          audio.sfxTap();
+          store.state.placedStickers = store.state.placedStickers.filter(
+            (p) => !(p.scene === sceneId && p.type === "sticker" && p.stickerId === stk.id)
+          );
+          store.save();
+          renderRoomCanvas();
+          renderStickerTray();
+          return;
+        }
         audio.sfxCorrect();
         spawnStickerInRoom(stk);
         renderRoomCanvas();
+        renderStickerTray();
         audio.speak(stk.name, "zh");
       });
       elStickerTray.appendChild(btn);
@@ -769,15 +841,27 @@
   }
 
   function renderRoomCanvas() {
+    const scene = getCurrentSceneMeta();
+    document.querySelectorAll("#room-scene-tabs .scene-tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.scene === scene.id);
+    });
+    elRoomCanvas.style.backgroundColor = "#FDF5E8";
+    elRoomCanvas.style.backgroundImage = `url("${scene.bg}")`;
+    elRoomCanvas.style.backgroundSize = scene.id === "cabinet" ? "100% 100%" : "cover";
+    elRoomCanvas.style.backgroundPosition = scene.id === "cabinet" ? "center center" : "center 58%";
     elRoomCanvas.innerHTML = "";
-    store.state.placedStickers.forEach((item, index) => {
+
+    const sceneItems = store.state.placedStickers.filter((p) => (p.scene || "playroom") === scene.id);
+    sceneItems.forEach((item, index) => {
       const node = document.createElement("div");
-      node.className = `placed-item ${item.type === "character" ? "char-sticker" : "emoji-sticker"}`;
+      const isChar = item.type === "character";
+      node.className = `placed-item ${isChar ? "char-sticker" : "emoji-sticker"}`;
       node.style.left = `${item.x}%`;
       node.style.top = `${item.y}%`;
-      node.style.zIndex = String(index + 2);
+      // 讓雙兔角色層級高於一般貼紙（z-index 40+），不會再被排球跟火車埋住臉！
+      node.style.zIndex = String(isChar ? 40 + index : (index % 30) + 3);
 
-      if (item.type === "character") {
+      if (isChar) {
         node.innerHTML = `<img src="${item.img}" alt="${item.name}" draggable="false" />`;
       } else {
         node.textContent = item.emoji;
@@ -793,6 +877,7 @@
     let moved = false;
     let startX = 0;
     let startY = 0;
+    const isChar = item.type === "character";
 
     node.addEventListener("pointerdown", (e) => {
       e.preventDefault();
@@ -800,8 +885,7 @@
       moved = false;
       startX = e.clientX;
       startY = e.clientY;
-      topZ += 1;
-      node.style.zIndex = String(topZ);
+      node.style.zIndex = "65";
       node.setPointerCapture(e.pointerId);
     });
 
@@ -811,13 +895,13 @@
 
       const rect = elRoomCanvas.getBoundingClientRect();
       const xPct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(12, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
+      const yPct = Math.max(10, Math.min(92, ((e.clientY - rect.top) / rect.height) * 100));
       item.x = Math.round(xPct * 10) / 10;
       item.y = Math.round(yPct * 10) / 10;
       node.style.left = `${item.x}%`;
       node.style.top = `${item.y}%`;
 
-      if (item.type === "sticker") {
+      if (!isChar) {
         const trashRect = elTrashZone.getBoundingClientRect();
         const overTrash =
           e.clientX >= trashRect.left - 12 &&
@@ -833,7 +917,9 @@
       dragging = false;
       elTrashZone.classList.remove("drag-hover");
 
-      if (item.type === "sticker") {
+      if (!isChar) {
+        topStickerZ = (topStickerZ % 30) + 4;
+        node.style.zIndex = String(topStickerZ);
         const trashRect = elTrashZone.getBoundingClientRect();
         const overTrash =
           e.clientX >= trashRect.left - 12 &&
@@ -845,8 +931,11 @@
           store.state.placedStickers = store.state.placedStickers.filter((p) => p.uid !== item.uid);
           store.save();
           renderRoomCanvas();
+          renderStickerTray();
           return;
         }
+      } else {
+        node.style.zIndex = "42";
       }
 
       if (!moved) {
@@ -967,7 +1056,32 @@
       });
       elDots.appendChild(dot);
     });
+
+    const activeDot = elDots.querySelector(".album-dot.active");
+    if (activeDot && activeDot.scrollIntoView) {
+      activeDot.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+    document.getElementById("btn-album-prev").disabled = currentAlbumIndex <= 0;
+    document.getElementById("btn-album-next").disabled = currentAlbumIndex >= STORY_PAGES.length - 1;
   }
+
+  document.getElementById("btn-album-prev").addEventListener("click", () => {
+    if (currentAlbumIndex > 0) {
+      audio.sfxTap();
+      currentAlbumIndex -= 1;
+      const pOwned = store.state.unlockedStories.includes(STORY_PAGES[currentAlbumIndex].id);
+      renderAlbumPage(pOwned);
+    }
+  });
+
+  document.getElementById("btn-album-next").addEventListener("click", () => {
+    if (currentAlbumIndex < STORY_PAGES.length - 1) {
+      audio.sfxTap();
+      currentAlbumIndex += 1;
+      const pOwned = store.state.unlockedStories.includes(STORY_PAGES[currentAlbumIndex].id);
+      renderAlbumPage(pOwned);
+    }
+  });
 
   document.getElementById("btn-read-story").addEventListener("click", () => {
     const story = STORY_PAGES[currentAlbumIndex];
@@ -1070,7 +1184,7 @@
     const rewardCount = (CONTENT.rewardAudios || []).length;
     document.getElementById("parent-pack-info").textContent =
       `目前載入：中文字 ${CONTENT.zhWords.length} 字（雙字詞 ${CONTENT.zhCompounds.length} 組）、` +
-      `英文 ${CONTENT.enWords.length} 字 ｜ 貼紙 ${store.state.unlockedStickers.length}/32 ｜ 故事相簿 ${store.state.unlockedStories.length}/8 ｜ ` +
+      `英文 ${CONTENT.enWords.length} 字 ｜ 貼紙 ${store.state.unlockedStickers.length}/${STICKER_CATALOG.length} ｜ 故事相簿 ${store.state.unlockedStories.length}/${STORY_PAGES.length} ｜ ` +
       `自訂獎勵錄音：${rewardCount > 0 ? rewardCount + " 段" : "尚未放入（目前使用兔兔童音鼓勵）"}`;
 
     document.getElementById("backup-status").textContent = "";
