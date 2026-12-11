@@ -72,7 +72,7 @@ button:active {
   position: relative;
   width: 100%;
   height: 100%;
-  max-width: 1120px;
+  max-width: 1260px;
   margin: 0 auto;
 }
 
@@ -678,6 +678,7 @@ button:active {
   position: relative;
   overflow: hidden;
   box-shadow: var(--card-shadow);
+  text-align: center;
 }
 
 .train-meaning-badge {
@@ -783,6 +784,13 @@ button:active {
 .trash-pill.drag-hover {
   transform: scale(1.14);
   background: #FFE0E0;
+}
+
+.room-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .room-canvas-wrap {
@@ -1032,7 +1040,13 @@ button:active {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 2px;
+  gap: 4px 6px;
+}
+
+.album-clause {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .album-char-btn {
@@ -1311,40 +1325,247 @@ button:active {
   font-weight: 600;
 }
 
-/* ===== Android 平板／橫向寬螢幕自動展開為左右雙欄繪本排版 ===== */
-@media (min-width: 760px) and (orientation: landscape), (min-width: 900px) {
+/* ===== 平板大螢幕通用升級（直向與橫向皆放大字體、插圖與觸控區，護眼清晰） ===== */
+@media (min-width: 720px) {
+  .screen {
+    padding: max(18px, env(safe-area-inset-top)) 28px max(20px, env(safe-area-inset-bottom)) 28px;
+  }
+
+  .top-bar {
+    min-height: 64px;
+  }
+  .circle-btn {
+    width: 60px;
+    height: 60px;
+    font-size: 1.75rem;
+  }
+  .pill-btn {
+    min-height: 54px;
+    padding: 9px 18px;
+    font-size: 1.06rem;
+  }
+  .bunny-switch-pill img {
+    width: 36px;
+    height: 36px;
+  }
+  .progress-stars {
+    font-size: 1.65rem;
+    gap: 8px;
+    padding: 8px 18px;
+  }
+
+  /* 開場選夥伴放大 */
+  .title-badge {
+    padding: 20px 38px;
+  }
+  .title-badge h1 {
+    font-size: 2.55rem;
+  }
+  .title-badge .subtitle {
+    font-size: 1.5rem;
+  }
+  .bunny-pick-grid {
+    max-width: 760px;
+    gap: 24px;
+  }
+  .bunny-pick-card {
+    padding: 26px 18px 22px;
+    border-radius: 36px;
+  }
+  .sticker-halo {
+    width: 230px;
+    height: 230px;
+  }
+  .bunny-pick-label {
+    font-size: 1.55rem;
+  }
+
+  /* 主選單與字卡在平板直向也同步放大 */
+  .hub-bunny-wrap,
+  .hub-bunny-img {
+    max-height: 250px;
+  }
+  .speech-bubble {
+    font-size: 1.4rem;
+    padding: 12px 24px;
+  }
+  .hub-menu-grid {
+    gap: 20px;
+  }
+  .mode-card {
+    border-radius: 34px;
+    padding: 20px 16px;
+    gap: 12px;
+  }
+  .mode-icon {
+    font-size: 3.6rem;
+  }
+  .mode-text strong {
+    font-size: 1.6rem;
+  }
+  .mode-text small {
+    font-size: 0.98rem;
+  }
+
+  /* 三款認字遊戲大尺寸護眼設定 */
+  .game-stage {
+    padding: 14px 22px;
+    min-height: 150px;
+  }
+  .bunny-actor {
+    width: 132px;
+    height: 144px;
+  }
+  .game-speech {
+    font-size: 1.45rem;
+    padding: 16px 20px;
+  }
+  .feed-grid {
+    max-height: 620px;
+    gap: 20px;
+  }
+  .word-card {
+    border-radius: 34px;
+    min-height: 165px;
+  }
+  .word-card .treat-badge {
+    font-size: 1.75rem;
+    top: 12px;
+    left: 16px;
+  }
+  .word-card .card-char {
+    font-size: clamp(3.3rem, 6.2vw, 4.6rem);
+  }
+  .word-card .card-char.en-word {
+    font-size: clamp(2.4rem, 4.8vw, 3.3rem);
+  }
+
+  /* 兔兔翻翻樂插圖與國字放大 */
+  .memory-grid {
+    max-height: 640px;
+    gap: 18px;
+  }
+  .mem-face {
+    border-radius: 30px;
+  }
+  .mem-back {
+    font-size: 3.1rem;
+  }
+  .mem-front .mem-word-img {
+    width: clamp(104px, 14vmin, 144px);
+    height: clamp(104px, 14vmin, 144px);
+  }
+  .mem-front .mem-pic {
+    font-size: clamp(2.8rem, 6vmin, 3.8rem);
+  }
+  .mem-front .mem-char {
+    font-size: clamp(2.9rem, 5.5vw, 4.1rem);
+  }
+  .mem-front .mem-sub {
+    font-size: 1.1rem;
+    margin-top: 4px;
+  }
+
+  /* 語詞小火車放大 */
+  .train-arena {
+    max-height: 600px;
+    gap: 22px;
+  }
+  .train-track-box {
+    padding: 24px 20px 30px;
+    border-radius: 34px;
+  }
+  .train-meaning-badge {
+    font-size: 1.42rem;
+    padding: 8px 22px;
+    margin-bottom: 18px;
+  }
+  .locomotive {
+    font-size: 4.8rem;
+  }
+  .carriage {
+    min-width: 112px;
+    min-height: 116px;
+    font-size: 3.3rem;
+    border-radius: 24px;
+  }
+  .train-choices {
+    max-height: 195px;
+    gap: 18px;
+  }
+  .ticket-btn {
+    font-size: 3.4rem;
+    min-height: 136px;
+    border-radius: 30px;
+  }
+
+  /* 貼紙房與小相簿放大 */
+  .placed-item.char-sticker img {
+    width: clamp(120px, 18vmin, 175px);
+  }
+  .placed-item.emoji-sticker {
+    font-size: clamp(3rem, 6.5vmin, 4.2rem);
+  }
+  .tray-sticker-btn {
+    width: 72px;
+    height: 72px;
+    font-size: 2.3rem;
+  }
+  .album-sentence {
+    font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+  }
+  .album-tap-hint {
+    font-size: 0.92rem;
+  }
+  .album-dot {
+    width: 44px;
+    height: 44px;
+    font-size: 1.05rem;
+  }
+  .modal-card {
+    max-width: 520px;
+    padding: 28px 26px;
+  }
+  .parent-card {
+    max-width: 680px;
+  }
+}
+
+/* ===== Android 平板橫向寬螢幕：自動展開為左右雙欄繪本跨頁排版 ===== */
+@media (min-width: 760px) and (orientation: landscape) {
   .hub-layout {
     flex-direction: row;
     align-items: center;
-    gap: 24px;
+    gap: 28px;
   }
   .hub-stage {
-    flex: 0 0 36%;
+    flex: 0 0 37%;
     height: 100%;
   }
+  .hub-bunny-wrap,
   .hub-bunny-img {
-    max-height: 280px;
+    max-height: 300px;
   }
   .hub-menu-grid {
     flex: 1;
-    height: 82%;
-    max-height: 430px;
+    height: 86%;
+    max-height: 500px;
   }
 
   .game-layout {
     flex-direction: row;
     align-items: stretch;
-    gap: 20px;
+    gap: 24px;
   }
   .game-stage {
     flex: 0 0 32%;
     flex-direction: column;
     justify-content: center;
-    padding: 20px;
+    padding: 22px;
   }
   .bunny-actor {
-    width: 170px;
-    height: 190px;
+    width: 185px;
+    height: 205px;
   }
   .game-speech {
     flex: 0 0 auto;
@@ -1355,5 +1576,71 @@ button:active {
   .memory-grid {
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(2, 1fr);
+  }
+
+  /* 貼紙房橫向排版：左方保留完整窗戶＋木地板比例畫布，右方展開 3 欄貼紙調色盤抽屜 */
+  .room-body {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 18px;
+    padding-top: 6px;
+  }
+  .room-canvas-wrap {
+    flex: 1;
+    margin: 0;
+  }
+  .room-canvas {
+    background-position: center 58%;
+  }
+  .sticker-drawer {
+    flex: 0 0 276px;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+  }
+  .drawer-hint {
+    font-size: 0.88rem;
+    margin-bottom: 10px;
+  }
+  .sticker-tray {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-content: start;
+    gap: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 4px;
+  }
+  .tray-sticker-btn {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  /* 雙兔有聲小相簿橫向排版：左邊大張故事插畫 ＋ 右邊大字故事句與朗讀鈕（實體繪本左右跨頁！） */
+  .album-card {
+    flex-direction: row;
+    align-items: stretch;
+    padding: 20px 24px;
+    gap: 26px;
+  }
+  .album-photo-frame {
+    flex: 0 0 50%;
+    height: 100%;
+  }
+  .album-caption-area {
+    flex: 1;
+    justify-content: center;
+    gap: 16px;
+    padding: 8px 6px;
+  }
+  .album-page-tag {
+    font-size: 0.96rem;
+    padding: 4px 16px;
+  }
+  #btn-read-story {
+    max-width: 340px;
+    margin-top: 4px;
   }
 }

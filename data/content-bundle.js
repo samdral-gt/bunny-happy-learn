@@ -1,7 +1,7 @@
 // 此檔案由 scripts/sync_content.py 自動產生，請勿手動編輯
 window.BUNNY_GAME_CONTENT = {
-  "version": "20261129-151055",
-  "generatedAt": "2026-11-29T15:10:55",
+  "version": "20261211-185030",
+  "generatedAt": "2026-12-11T18:50:30",
   "zhWords": [
     {
       "id": "zh_上",

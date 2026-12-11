@@ -917,24 +917,31 @@
 
       const charDisplayMap = Object.fromEntries(CONTENT.zhWords.map((w) => [w.text, w.display || w.text]));
       elSentence.innerHTML = "";
-      for (const ch of story.text) {
-        if (/[\u4e00-\u9fff]/.test(ch)) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "album-char-btn learn-font";
-          btn.textContent = charDisplayMap[ch] || ch;
-          btn.addEventListener("click", () => {
-            audio.sfxTap();
-            btn.classList.add("speaking");
-            audio.speak(ch, "zh", () => btn.classList.remove("speaking"));
-          });
-          elSentence.appendChild(btn);
-        } else {
-          const span = document.createElement("span");
-          span.textContent = ch;
-          elSentence.appendChild(span);
+      // 依逗號／驚嘆號分句包裹，避免標點符號單獨掉到下一行，讀起來更像真實繪本斷句！
+      const clauses = story.text.match(/[^，。！？]+[，。！？]?/g) || [story.text];
+      clauses.forEach((clause) => {
+        const group = document.createElement("span");
+        group.className = "album-clause";
+        for (const ch of clause) {
+          if (/[\u4e00-\u9fff]/.test(ch)) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "album-char-btn learn-font";
+            btn.textContent = charDisplayMap[ch] || ch;
+            btn.addEventListener("click", () => {
+              audio.sfxTap();
+              btn.classList.add("speaking");
+              audio.speak(ch, "zh", () => btn.classList.remove("speaking"));
+            });
+            group.appendChild(btn);
+          } else {
+            const span = document.createElement("span");
+            span.textContent = ch;
+            group.appendChild(span);
+          }
         }
-      }
+        elSentence.appendChild(group);
+      });
 
       if (autoSpeak) {
         audio.speak(story.text, "zh");
