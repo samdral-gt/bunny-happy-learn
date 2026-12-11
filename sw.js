@@ -1,4 +1,4 @@
-const CACHE_VERSION = "bunny-learn-20261211-185030";
+const CACHE_VERSION = "bunny-learn-20261211-190143";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -33,8 +33,15 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  // 單字庫與主畫面採網路優先，確保家長更新單字或錄音後手機連網打開即刻進版；離線則讀快取
-  if (url.pathname.endsWith("content-bundle.js") || url.pathname.endsWith("index.html") || url.pathname.endsWith("/")) {
+  // HTML、CSS、JS 與單字庫一律採「網路優先、離線快取備援」，徹底杜絕新版 HTML 配到舊版 CSS 的排版錯位問題！
+  const isCodeOrDoc =
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".webmanifest");
+
+  if (isCodeOrDoc) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
@@ -42,20 +49,21 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_VERSION).then((c) => c.put(event.request, copy));
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
     );
     return;
   }
 
-  // 字型、角色圖片、獎勵音檔採快取優先
+  // 字型、角色圖片、插圖與童音 MP3 採快取優先
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_VERSION).then((c) => c.put(event.request, copy));
-        return res;
-      });
-    })
+    caches.open(CACHE_VERSION).then((cache) =>
+      cache.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          cache.put(event.request, res.clone());
+          return res;
+        });
+      })
+    )
   );
 });
