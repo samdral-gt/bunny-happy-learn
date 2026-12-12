@@ -5,7 +5,7 @@
   // 第一階段獎勵：32 款可愛房間貼紙
   const STICKER_CATALOG = [
     { id: "stk_train", emoji: "🚂", name: "紅色小火車" },
-    { id: "stk_duck", emoji: "🦆", name: "黃色小鴨鴨" },
+    { id: "stk_duck", emoji: "🦆", name: "可愛綠頭鴨" },
     { id: "stk_ball", emoji: "🏐", name: "彩色小皮球" },
     { id: "stk_cake", emoji: "🍰", name: "草莓小蛋糕" },
     { id: "stk_bear", emoji: "🧸", name: "抱抱小熊" },
@@ -45,24 +45,24 @@
     { id: "garden", name: "野餐墊", icon: "🌳", bg: "./assets/characters/garden-bg.jpg", hasBunnies: true }
   ];
 
-  // 16 頁「雙兔有聲小相簿」（100% 由女兒的 56 個中文字寫成，充足陪伴整個學習週期！）
+  // 16 頁「雙兔有聲小相簿」（自然流暢的台灣繪本語句，自然融入正在學習的 56 個中文字！）
   const STORY_PAGES = [
-    { id: "story_1", page: 1, title: "好朋友出門", text: "我出大門，走馬路，好朋友大拍手！", img: "./assets/stories/story_1.jpg" },
-    { id: "story_2", page: 2, title: "地上玩大球", text: "風飛木葉，好朋友地上走跳，玩大球！", img: "./assets/stories/story_2.jpg" },
-    { id: "story_3", page: 3, title: "市區買菜", text: "上大車出門，市區買米，買菜，買肉蛋！", img: "./assets/stories/story_3.jpg" },
-    { id: "story_4", page: 4, title: "洗手吃米飯", text: "洗好小手，大家吃米飯，吃菜包，好吃好味！", img: "./assets/stories/story_4.jpg" },
-    { id: "story_5", page: 5, title: "動動身比大小", text: "動動身，上下走跳，比大小，玩水球，好好玩！", img: "./assets/stories/story_5.jpg" },
-    { id: "story_6", page: 6, title: "下雨安心住家", text: "下大雨，走馬路小心，大家上車安心住家！", img: "./assets/stories/story_6.jpg" },
-    { id: "story_7", page: 7, title: "我家住社區大樓", text: "我家住社區大樓，樓下朋友拍拍手，謝謝大家！", img: "./assets/stories/story_7.jpg" },
-    { id: "story_8", page: 8, title: "月出住家安心", text: "月出大門上，洗好小手小身，住我家好安心！", img: "./assets/stories/story_8.jpg" },
-    { id: "story_9", page: 9, title: "好玩小木馬", text: "好朋友玩木馬，風車上下動，好好玩！", img: "./assets/stories/story_9.jpg" },
-    { id: "story_10", page: 10, title: "小包出門", text: "小包出家門，小心走馬路，上下車好安心！", img: "./assets/stories/story_10.jpg" },
-    { id: "story_11", page: 11, title: "好吃大肉包", text: "我喜吃大肉包，朋友喜吃米飯，好味好食！", img: "./assets/stories/story_11.jpg" },
-    { id: "story_12", page: 12, title: "小雨雨水飛", text: "下小雨，雨水飛，地上小水球好好玩！", img: "./assets/stories/story_12.jpg" },
-    { id: "story_13", page: 13, title: "好朋友手工", text: "小手拍拍木，好朋友手工小車，好喜事！", img: "./assets/stories/story_13.jpg" },
-    { id: "story_14", page: 14, title: "社區買好菜", text: "社區小市買好菜，買大蛋，大家拍手喜！", img: "./assets/stories/story_14.jpg" },
-    { id: "story_15", page: 15, title: "大樓上大月", text: "住家大樓上，小風飛，大月出，心好安！", img: "./assets/stories/story_15.jpg" },
-    { id: "story_16", page: 16, title: "謝謝好朋友", text: "謝謝好朋友，謝謝我家，大家安心住好家！", img: "./assets/stories/story_16.jpg" }
+    { id: "story_1", page: 1, title: "出門找好朋友", text: "早上走出大門，去馬路上找好朋友，大家開心地拍拍手！", img: "./assets/stories/story_1.jpg" },
+    { id: "story_2", page: 2, title: "草地上玩大球", text: "微風吹著樹葉飛，我和好朋友在草地上跳高高、一起玩大球！", img: "./assets/stories/story_2.jpg" },
+    { id: "story_3", page: 3, title: "去市場買美食", text: "搭車出門逛市場，買了白米、青菜，還有好吃的肉包和雞蛋！", img: "./assets/stories/story_3.jpg" },
+    { id: "story_4", page: 4, title: "洗手開心吃飯", text: "吃飯前先把小手洗乾淨，白飯配菜包真是好味道！", img: "./assets/stories/story_4.jpg" },
+    { id: "story_5", page: 5, title: "動動身體玩水球", text: "動動身體跳一跳，比一比誰的球比較大，夏天玩水球真好玩！", img: "./assets/stories/story_5.jpg" },
+    { id: "story_6", page: 6, title: "下雨天小心回家", text: "天空下大雨了，走過馬路要小心交通，上車回家好安心！", img: "./assets/stories/story_6.jpg" },
+    { id: "story_7", page: 7, title: "溫暖的社區鄰居", text: "我們住在社區的大樓裡，和樓下的好鄰居拍拍手，謝謝大家！", img: "./assets/stories/story_7.jpg" },
+    { id: "story_8", page: 8, title: "月亮出來晚安囉", text: "彎彎的月亮出來了，洗好身體蓋上棉被，在家睡覺好安心！", img: "./assets/stories/story_8.jpg" },
+    { id: "story_9", page: 9, title: "騎木馬轉風車", text: "姊姊開心地騎著小木馬，妹妹拿著彩色風車迎風轉呀轉！", img: "./assets/stories/story_9.jpg" },
+    { id: "story_10", page: 10, title: "背小書包去上學", text: "背好小書包走出家門，排隊上車去找老師和好朋友囉！", img: "./assets/stories/story_10.jpg" },
+    { id: "story_11", page: 11, title: "香噴噴的肉包", text: "我喜歡吃熱呼呼的大肉包，妹妹喜歡吃米飯，每一口都好美味！", img: "./assets/stories/story_11.jpg" },
+    { id: "story_12", page: 12, title: "小雨過後玩水球", text: "滴滴答答下起小雨，雨水和草地上的水球一起滾呀滾，真好玩！", img: "./assets/stories/story_12.jpg" },
+    { id: "story_13", page: 13, title: "動手做木頭小車", text: "動動小手做手工，用積木拼出一台木頭小汽車，開心拍拍手！", img: "./assets/stories/story_13.jpg" },
+    { id: "story_14", page: 14, title: "陪姊姊去買菜", text: "一起去社區市場買東西，挑了翠綠的青菜和一籃大雞蛋！", img: "./assets/stories/story_14.jpg" },
+    { id: "story_15", page: 15, title: "陽台上看大月亮", text: "站在住家大樓的陽台上吹吹風，抬頭看圓圓的大月亮真漂亮！", img: "./assets/stories/story_15.jpg" },
+    { id: "story_16", page: 16, title: "相親相愛一家人", text: "謝謝我最喜歡的好朋友與家人，抱在一起心裡好溫暖、好安心！", img: "./assets/stories/story_16.jpg" }
   ];
 
   const BUNNIES = {
@@ -123,7 +123,7 @@
         { uid: "garden_blue", scene: "garden", type: "character", img: "./assets/characters/blue-sister.png", name: "藍色兔兔姊姊", x: 32, y: 66, scale: 1.0 },
         { uid: "garden_yellow", scene: "garden", type: "character", img: "./assets/characters/yellow-sister.png", name: "黃色兔兔妹妹", x: 68, y: 68, scale: 0.92 },
         { uid: "init_1", scene: "playroom", type: "sticker", stickerId: "stk_train", emoji: "🚂", name: "紅色小火車", x: 45, y: 83, scale: 1.0 },
-        { uid: "init_2", scene: "playroom", type: "sticker", stickerId: "stk_duck", emoji: "🦆", name: "黃色小鴨鴨", x: 60, y: 84, scale: 1.0 }
+        { uid: "init_2", scene: "playroom", type: "sticker", stickerId: "stk_duck", emoji: "🦆", name: "可愛綠頭鴨", x: 60, y: 84, scale: 1.0 }
       ]
     };
   }
@@ -135,9 +135,15 @@
     }
 
     ensureSceneCharacters() {
-      // 舊存檔貼紙自動歸入 playroom（100% 保留既有佈置），並替新野餐墊場景補上雙兔
+      // 舊存檔貼紙自動歸入 playroom、同步更新綠頭鴨正確名稱，並替新野餐墊場景補上雙兔
+      const catalogMap = Object.fromEntries(STICKER_CATALOG.map((s) => [s.id, s.name]));
       this.state.placedStickers.forEach((p) => {
         if (!p.scene) p.scene = "playroom";
+        if (p.type === "sticker" && p.stickerId && catalogMap[p.stickerId]) {
+          p.name = catalogMap[p.stickerId];
+        } else if (p.uid === "init_2" || p.emoji === "🦆") {
+          p.name = "可愛綠頭鴨";
+        }
       });
       const hasGardenBlue = this.state.placedStickers.some((p) => p.scene === "garden" && p.uid === "garden_blue");
       if (!hasGardenBlue) {

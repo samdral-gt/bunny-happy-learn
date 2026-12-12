@@ -1,4 +1,4 @@
-const CACHE_VERSION = "bunny-learn-20261211-204937";
+const CACHE_VERSION = "bunny-learn-20261212-160159";
 const CORE_ASSETS = [
   "./",
   "./index.html",

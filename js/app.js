@@ -1004,31 +1004,35 @@
       elLocked.classList.add("hidden");
       elCaptionArea.classList.remove("hidden");
 
-      const charDisplayMap = Object.fromEntries(CONTENT.zhWords.map((w) => [w.text, w.display || w.text]));
       elSentence.innerHTML = "";
-      // 依逗號／驚嘆號分句包裹，避免標點符號單獨掉到下一行，讀起來更像真實繪本斷句！
-      const clauses = story.text.match(/[^，。！？]+[，。！？]?/g) || [story.text];
+      // 以連續文字節點渲染每個分句，讓「注音芫荽」OpenType 自動破音字規則（如：睡覺、漂亮、吹著、開心地 vs 草地上）100% 正確生效，同時支援點字聽單字發音！
+      const clauses = story.text.match(/[^，、。！？]+[，、。！？]?/g) || [story.text];
       clauses.forEach((clause) => {
         const group = document.createElement("span");
-        group.className = "album-clause";
-        for (const ch of clause) {
-          if (/[\u4e00-\u9fff]/.test(ch)) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "album-char-btn learn-font";
-            btn.textContent = charDisplayMap[ch] || ch;
-            btn.addEventListener("click", () => {
-              audio.sfxTap();
-              btn.classList.add("speaking");
-              audio.speak(ch, "zh", () => btn.classList.remove("speaking"));
-            });
-            group.appendChild(btn);
-          } else {
-            const span = document.createElement("span");
-            span.textContent = ch;
-            group.appendChild(span);
+        group.className = "album-clause learn-font";
+        group.textContent = clause;
+        group.addEventListener("click", (ev) => {
+          let tappedChar = "";
+          if (document.caretRangeFromPoint) {
+            const range = document.caretRangeFromPoint(ev.clientX, ev.clientY);
+            if (range && range.startContainer && range.startContainer.nodeType === Node.TEXT_NODE) {
+              const txt = range.startContainer.textContent || "";
+              const idx = Math.min(Math.max(0, range.startOffset), Math.max(0, txt.length - 1));
+              tappedChar = txt[idx] || "";
+            }
           }
-        }
+          if (!/[\u4e00-\u9fff]/.test(tappedChar)) {
+            const rect = group.getBoundingClientRect();
+            const ratio = rect.width > 0 ? Math.max(0, Math.min(0.999, (ev.clientX - rect.left) / rect.width)) : 0;
+            const approxIdx = Math.floor(ratio * clause.length);
+            const candidate = clause[approxIdx] || "";
+            tappedChar = /[\u4e00-\u9fff]/.test(candidate) ? candidate : (clause.match(/[\u4e00-\u9fff]/) || [""])[0];
+          }
+          if (tappedChar) {
+            audio.sfxTap();
+            audio.speak(tappedChar, "zh");
+          }
+        });
         elSentence.appendChild(group);
       });
 
